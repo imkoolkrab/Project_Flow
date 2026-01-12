@@ -1,0 +1,1 @@
+export { soundService, haptics } from './sound';
