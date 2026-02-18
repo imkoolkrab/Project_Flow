@@ -11,26 +11,127 @@ import { Dimensions, Platform, StyleSheet } from 'react-native';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ============================================
-// BRAND COLORS
+// APP THEMES - 5 Selectable Color Themes
 // ============================================
 
-export const BRAND = {
-  // Primary - iOS System Blue
+export interface AppTheme {
+  id: string;
+  name: string;
+  description: string;
+  preview: [string, string]; // Two colors for preview swatch
+  brand: typeof DEFAULT_BRAND;
+}
+
+const DEFAULT_BRAND = {
   blue: '#007AFF',
   blueLight: '#5AC8FA',
   blueDark: '#0051D4',
   blueSubtle: '#E5F1FF',
-
-  // Accent - iOS Pink
   pink: '#FF2D55',
   pinkLight: '#FF6482',
   pinkDark: '#D70041',
   pinkSubtle: '#FFE5EB',
-
-  // Gradient
   gradientStart: '#007AFF',
   gradientEnd: '#5856D6',
 };
+
+export const APP_THEMES: AppTheme[] = [
+  {
+    id: 'ocean-blue',
+    name: 'Ocean Blue',
+    description: 'Clean & focused',
+    preview: ['#007AFF', '#5856D6'],
+    brand: { ...DEFAULT_BRAND },
+  },
+  {
+    id: 'rose-gold',
+    name: 'Rose Gold',
+    description: 'Warm & elegant',
+    preview: ['#E8567F', '#C9A96E'],
+    brand: {
+      blue: '#E8567F',
+      blueLight: '#F2899E',
+      blueDark: '#C03A5E',
+      blueSubtle: '#FDE8EE',
+      pink: '#C9A96E',
+      pinkLight: '#D9C08E',
+      pinkDark: '#A88B4E',
+      pinkSubtle: '#F7F0E3',
+      gradientStart: '#E8567F',
+      gradientEnd: '#C9A96E',
+    },
+  },
+  {
+    id: 'forest-green',
+    name: 'Forest Green',
+    description: 'Calm & natural',
+    preview: ['#34A853', '#2D8B59'],
+    brand: {
+      blue: '#34A853',
+      blueLight: '#66C47E',
+      blueDark: '#1E8E3E',
+      blueSubtle: '#E6F4EA',
+      pink: '#FBBC04',
+      pinkLight: '#FDD663',
+      pinkDark: '#E8A800',
+      pinkSubtle: '#FEF7E0',
+      gradientStart: '#34A853',
+      gradientEnd: '#2D8B59',
+    },
+  },
+  {
+    id: 'midnight-purple',
+    name: 'Midnight Purple',
+    description: 'Deep & creative',
+    preview: ['#7C3AED', '#A855F7'],
+    brand: {
+      blue: '#7C3AED',
+      blueLight: '#A78BFA',
+      blueDark: '#5B21B6',
+      blueSubtle: '#EDE9FE',
+      pink: '#EC4899',
+      pinkLight: '#F472B6',
+      pinkDark: '#DB2777',
+      pinkSubtle: '#FCE7F3',
+      gradientStart: '#7C3AED',
+      gradientEnd: '#A855F7',
+    },
+  },
+  {
+    id: 'warm-sunset',
+    name: 'Warm Sunset',
+    description: 'Bold & energizing',
+    preview: ['#F97316', '#EF4444'],
+    brand: {
+      blue: '#F97316',
+      blueLight: '#FB923C',
+      blueDark: '#EA580C',
+      blueSubtle: '#FFF7ED',
+      pink: '#EF4444',
+      pinkLight: '#F87171',
+      pinkDark: '#DC2626',
+      pinkSubtle: '#FEE2E2',
+      gradientStart: '#F97316',
+      gradientEnd: '#EF4444',
+    },
+  },
+];
+
+export function getAppThemeById(id: string): AppTheme {
+  return APP_THEMES.find((t) => t.id === id) || APP_THEMES[0];
+}
+
+// ============================================
+// BRAND COLORS (mutable based on selected theme)
+// ============================================
+
+// Default brand - overridden at runtime by selected theme
+export let BRAND = { ...DEFAULT_BRAND };
+
+export function applyAppTheme(themeId: string) {
+  const theme = getAppThemeById(themeId);
+  BRAND = { ...theme.brand };
+}
 
 // ============================================
 // LIGHT THEME - iOS Light Mode
@@ -88,6 +189,11 @@ export const LIGHT_COLORS = {
   systemGray4: '#D1D1D6',
   systemGray5: '#E5E5EA',
   systemGray6: '#F2F2F7',
+
+  // Aliases for backward compatibility
+  text: '#000000',
+  cardBg: '#FFFFFF',
+  border: 'rgba(60, 60, 67, 0.12)',
 };
 
 // ============================================
@@ -182,6 +288,12 @@ export const FONT_SIZES = {
   title1: 28,
   largeTitle: 34,
   display: 48,
+  // Aliases for backward compatibility
+  xs: 11,
+  sm: 12,
+  md: 17,
+  lg: 20,
+  xl: 28,
 };
 
 // ============================================
@@ -220,55 +332,37 @@ export const RADIUS = {
 
 export const SHADOWS = {
   none: {
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+    boxShadow: 'none',
   },
   sm: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.04)',
   },
   md: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.08)',
   },
   lg: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 6,
+    boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.12)',
   },
   xl: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.16,
-    shadowRadius: 24,
-    elevation: 10,
+    boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.16)',
   },
   // iOS-specific card shadow
   card: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
+    boxShadow: '0px 2px 10px rgba(0, 0, 0, 0.08)',
   },
   // Floating action button shadow
   fab: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
+    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.2)',
+  },
+  // Aliases for backward compatibility
+  small: {
+    boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.04)',
+  },
+  medium: {
+    boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.08)',
+  },
+  large: {
+    boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.12)',
   },
 };
 

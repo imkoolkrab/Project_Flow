@@ -1,0 +1,1 @@
+export { ShareCardGenerator } from './ShareCardGenerator';

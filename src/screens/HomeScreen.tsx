@@ -18,6 +18,8 @@ import {
   Platform,
   ScrollView,
   Modal,
+  TextInput,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,7 +39,11 @@ import {
   LiveClock,
   ClockPickerModal,
   Logo,
+  HeaderLogo,
   BreathingExercise,
+  MeditationSession,
+  YogaFlow,
+  YOGA_SEQUENCES,
   FocusScoreCompact,
   FocusCompanionCompact,
   HabitStackSelector,
@@ -50,8 +56,12 @@ import { useSession } from '../hooks/useSession';
 import { useStore } from '../hooks/useStore';
 import { FocusModeConfig } from '../types';
 import { useAI, useSmartSchedule } from '../hooks/useAI';
+import { featureGating, UpgradeTrigger } from '../services/featureGating';
+import { productAnalytics } from '../services/productAnalytics';
+import { challengesAndStreaks } from '../services/challengesAndStreaks';
+import { PaywallScreen } from './PaywallScreen';
 
-const CLOCK_SIZE = Math.min(LAYOUT.screenWidth * 0.55, 240);
+const CLOCK_SIZE = Math.min(LAYOUT.screenWidth * 0.75, 300);
 const WELLNESS_CARD_WIDTH = responsive.gridWidth(3, SPACING.sm, SPACING.lg);
 
 interface HomeScreenProps {
@@ -67,11 +77,46 @@ const QUICK_WELLNESS = [
   { id: 'stretch', name: 'Stretch', icon: 'body', duration: '5 min', color: BRAND.pink },
 ];
 
+// Digital Time Display Component - Tap to toggle 12/24 hour
+function DigitalTimeDisplay() {
+  const [time, setTime] = useState(new Date());
+  const [is24Hour, setIs24Hour] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const hours = time.getHours();
+  const minutes = time.getMinutes();
+  const seconds = time.getSeconds();
+  const displayHours = is24Hour ? hours : (hours % 12 || 12);
+  const isPM = hours >= 12;
+  const pad = (n: number) => n.toString().padStart(2, '0');
+
+  return (
+    <TouchableOpacity
+      style={styles.digitalDisplay}
+      onPress={() => setIs24Hour(!is24Hour)}
+      activeOpacity={0.7}
+    >
+      <Text style={styles.digitalTime}>
+        {pad(displayHours)}:{pad(minutes)}
+        <Text style={styles.digitalSeconds}>:{pad(seconds)}</Text>
+      </Text>
+      {!is24Hour && <Text style={styles.digitalAmPm}>{isPM ? 'PM' : 'AM'}</Text>}
+    </TouchableOpacity>
+  );
+}
+
 export function HomeScreen({ onStartSession }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const { clockId, setClockId } = useSettings();
   const { stats, sessions } = useSession();
   const [dailyGoal] = useStore<number>('dailyGoal', 60);
+  const [userName, setUserName] = useStore<string>('userName', '');
+  const [showNamePrompt, setShowNamePrompt] = useState(false);
+  const [tempName, setTempName] = useState('');
 
   const {
     suggestedDuration,
@@ -86,6 +131,14 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
   const [selectedDuration, setSelectedDuration] = useState(suggestedDuration);
   const [showClockPicker, setShowClockPicker] = useState(false);
   const [showBreathing, setShowBreathing] = useState(false);
+  const [showMeditation, setShowMeditation] = useState(false);
+  const [showStretching, setShowStretching] = useState(false);
+
+  // Monetization states
+  const [sessionsRemaining, setSessionsRemaining] = useState<number | string>('∞');
+  const [currentStreakDays, setCurrentStreakDays] = useState(0);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallTrigger, setPaywallTrigger] = useState<UpgradeTrigger>('' as UpgradeTrigger);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -120,13 +173,45 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
     ]).start();
   }, []);
 
-  const handleStart = () => {
+  // Load session limits and streak
+  useEffect(() => {
+    const loadMonetizationStatus = () => {
+      const remaining = featureGating.getSessionsRemainingToday();
+      const streak = challengesAndStreaks.getCurrentStreak();
+
+      setSessionsRemaining(remaining === Infinity ? '∞' : remaining);
+      setCurrentStreakDays(streak);
+    };
+
+    loadMonetizationStatus();
+
+    // Refresh when returning to screen
+    const interval = setInterval(loadMonetizationStatus, 5000); // Refresh every 5s
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleStart = async () => {
+    // Check if user can start session (free tier limit)
+    const canStart = await featureGating.canStartSession();
+
+    if (!canStart.allowed) {
+      // User hit free tier limit - show paywall screen
+      setPaywallTrigger(canStart.trigger!);
+      setShowPaywall(true);
+      return;
+    }
+
     const mode: FocusModeConfig = {
       id: selectedDuration <= 20 ? 'quick' : selectedDuration <= 30 ? 'pomodoro' : 'deep',
       name: `${selectedDuration} min`,
       duration: selectedDuration,
       icon: '🎯',
     };
+
+    // Track session start
+    await productAnalytics.trackSessionStart(mode.id, mode.duration);
+
+    // Start the session
     onStartSession(mode);
   };
 
@@ -141,6 +226,19 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
     if (stats.todayMinutes >= 60) return 'Great focus today!';
     if (stats.streak > 0) return `${stats.streak} day streak`;
     return 'Ready to focus?';
+  };
+
+  const handleSaveName = () => {
+    if (tempName.trim()) {
+      setUserName(tempName.trim());
+    }
+    setShowNamePrompt(false);
+    setTempName('');
+  };
+
+  const handleGreetingPress = () => {
+    setTempName(userName);
+    setShowNamePrompt(true);
   };
 
   return (
@@ -185,19 +283,51 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             </TouchableOpacity>
           )}
 
-          {/* Header */}
+          {/* Header with Logo */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Text style={styles.greeting}>{getGreeting()}</Text>
-              <View style={styles.titleRow}>
-                <Text style={styles.title}>Flow</Text>
+              <View style={styles.logoRow}>
+                <Logo size={48} variant="full" animated />
+                <View style={styles.logoTextContainer}>
+                  <Text style={styles.tagline}>Master your minutes</Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                style={styles.greetingRow}
+                onPress={handleGreetingPress}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.greeting}>
+                  {getGreeting()}{userName ? `, ${userName}` : ''}
+                </Text>
+                {!userName && (
+                  <View style={styles.addNameHint}>
+                    <Ionicons name="person-add-outline" size={14} color={BRAND.blue} />
+                    <Text style={styles.addNameText}>Add name</Text>
+                  </View>
+                )}
                 {stats.streak > 0 && (
                   <View style={styles.streakBadge}>
                     <Ionicons name="flame" size={ICON_SIZE.sm} color="#FF9500" />
                     <Text style={styles.streakText}>{stats.streak}</Text>
                   </View>
                 )}
-              </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Session Status Bar */}
+          <View style={styles.statusBar}>
+            <View style={styles.statusItem}>
+              <Ionicons name="flash" size={16} color={BRAND.pink} />
+              <Text style={styles.statusLabel}>Sessions today</Text>
+              <Text style={styles.statusValue}>{sessionsRemaining}</Text>
+            </View>
+            <View style={styles.statusDivider} />
+            <View style={styles.statusItem}>
+              <Ionicons name="flame" size={16} color="#FF9500" />
+              <Text style={styles.statusLabel}>Streak</Text>
+              <Text style={styles.statusValue}>{currentStreakDays} days</Text>
             </View>
           </View>
 
@@ -211,6 +341,9 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
               <LiveClock size={CLOCK_SIZE} clockStyle={selectedClock} />
             </TouchableOpacity>
 
+            {/* Digital Clock Display */}
+            <DigitalTimeDisplay />
+
             <TouchableOpacity
               style={styles.clockLabel}
               onPress={() => setShowClockPicker(true)}
@@ -221,26 +354,10 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             </TouchableOpacity>
           </View>
 
-          {/* AI Insight Card */}
+          {/* Daily Quote - Simple text display */}
           {coachMessage && (
-            <View style={styles.insightCard}>
-              <View style={styles.insightHeader}>
-                <View style={styles.insightIconBg}>
-                  <Ionicons name="sparkles" size={ICON_SIZE.md} color={BRAND.blue} />
-                </View>
-                <View style={styles.insightContent}>
-                  <Text style={styles.insightLabel}>AI INSIGHT</Text>
-                  <Text style={styles.insightText}>{coachMessage.content}</Text>
-                </View>
-              </View>
-              {topInsight && (
-                <View style={styles.insightDetail}>
-                  <Ionicons name="bulb-outline" size={ICON_SIZE.sm} color={COLORS.textSecondary} />
-                  <Text style={styles.insightDetailText} numberOfLines={1}>
-                    {topInsight.title}
-                  </Text>
-                </View>
-              )}
+            <View style={styles.quoteContainer}>
+              <Text style={styles.quoteText}>"{coachMessage.content}"</Text>
             </View>
           )}
 
@@ -343,6 +460,8 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
                   style={styles.wellnessCard}
                   onPress={() => {
                     if (activity.id === 'breathe') setShowBreathing(true);
+                    else if (activity.id === 'meditate') setShowMeditation(true);
+                    else if (activity.id === 'stretch') setShowStretching(true);
                   }}
                   activeOpacity={0.8}
                 >
@@ -483,6 +602,51 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
         </View>
       </Modal>
 
+      {/* Meditation Modal */}
+      <Modal
+        visible={showMeditation}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity
+              onPress={() => setShowMeditation(false)}
+              style={styles.modalClose}
+            >
+              <Ionicons name="close" size={ICON_SIZE.lg} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          </View>
+          <MeditationSession
+            onComplete={() => setShowMeditation(false)}
+            onCancel={() => setShowMeditation(false)}
+          />
+        </View>
+      </Modal>
+
+      {/* Stretching/Yoga Modal */}
+      <Modal
+        visible={showStretching}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity
+              onPress={() => setShowStretching(false)}
+              style={styles.modalClose}
+            >
+              <Ionicons name="close" size={ICON_SIZE.lg} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          </View>
+          <YogaFlow
+            sequence={YOGA_SEQUENCES[0]}
+            onComplete={() => setShowStretching(false)}
+            onCancel={() => setShowStretching(false)}
+          />
+        </View>
+      </Modal>
+
       {/* Clock Picker */}
       <ClockPickerModal
         visible={showClockPicker}
@@ -490,6 +654,77 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
         clocks={FEATURED_CLOCKS}
         selectedId={clockId}
         onSelect={(clock) => setClockId(clock.id)}
+      />
+
+      {/* Name Prompt Modal */}
+      <Modal
+        visible={showNamePrompt}
+        animationType="fade"
+        transparent={true}
+      >
+        <View style={styles.nameModalOverlay}>
+          <View style={styles.nameModalContent}>
+            <View style={styles.nameModalHeader}>
+              <Text style={styles.nameModalTitle}>Personalize Flow</Text>
+              <Text style={styles.nameModalSubtitle}>What should we call you?</Text>
+            </View>
+            <View style={styles.nameInputContainer}>
+              <Ionicons name="person-outline" size={20} color={COLORS.textSecondary} />
+              <TextInput
+                style={styles.nameInput}
+                placeholder="Enter your name"
+                placeholderTextColor={COLORS.textTertiary}
+                value={tempName}
+                onChangeText={setTempName}
+                autoCapitalize="words"
+                autoFocus={true}
+                onSubmitEditing={handleSaveName}
+              />
+            </View>
+            <View style={styles.nameModalButtons}>
+              <TouchableOpacity
+                style={styles.nameModalCancelBtn}
+                onPress={() => {
+                  setShowNamePrompt(false);
+                  setTempName('');
+                }}
+              >
+                <Text style={styles.nameModalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.nameModalSaveBtn}
+                onPress={handleSaveName}
+              >
+                <LinearGradient
+                  colors={[BRAND.blue, BRAND.gradientEnd] as [string, string]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.nameModalSaveGradient}
+                >
+                  <Text style={styles.nameModalSaveText}>Save</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Paywall Modal */}
+      <PaywallScreen
+        visible={showPaywall}
+        trigger={paywallTrigger}
+        onClose={() => {
+          setShowPaywall(false);
+          // Refresh session count after closing paywall
+          const remaining = featureGating.getSessionsRemainingToday();
+          setSessionsRemaining(remaining === Infinity ? '∞' : remaining);
+        }}
+        onSubscribe={(tier) => {
+          console.log('Subscribed to:', tier);
+          // Refresh session count
+          const remaining = featureGating.getSessionsRemainingToday();
+          setSessionsRemaining(remaining === Infinity ? '∞' : remaining);
+        }}
       />
     </View>
   );
@@ -562,20 +797,36 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   headerLeft: {},
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginBottom: SPACING.xs,
+  },
+  logoTextContainer: {
+    justifyContent: 'center',
+  },
+  logoTitle: {
+    fontSize: FONT_SIZES.title1,
+    fontWeight: '700',
+    color: BRAND.blue,
+    letterSpacing: -0.5,
+  },
+  tagline: {
+    fontSize: FONT_SIZES.caption1,
+    fontWeight: '500',
+    color: BRAND.pink,
+    letterSpacing: 0.3,
+    marginTop: -2,
+  },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
   greeting: {
     fontSize: FONT_SIZES.subheadline,
     color: COLORS.textSecondary,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  title: {
-    fontSize: FONT_SIZES.largeTitle,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    letterSpacing: -0.5,
   },
   streakBadge: {
     flexDirection: 'row',
@@ -601,6 +852,31 @@ const styles = StyleSheet.create({
   clockContainer: {
     ...SHADOWS.lg,
   },
+  digitalDisplay: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'center',
+    marginTop: SPACING.md,
+    gap: 6,
+  },
+  digitalTime: {
+    fontSize: 32,
+    fontWeight: '200',
+    color: COLORS.textPrimary,
+    letterSpacing: -1,
+    fontVariant: ['tabular-nums' as const],
+  },
+  digitalSeconds: {
+    fontSize: 20,
+    fontWeight: '300',
+    color: COLORS.textTertiary,
+  },
+  digitalAmPm: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
+    letterSpacing: 1,
+  },
   clockLabel: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -618,55 +894,19 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
 
-  // AI Insight Card
-  insightCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.card,
-    padding: SPACING.md,
+  // Daily Quote - Simple text
+  quoteContainer: {
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
     marginBottom: SPACING.md,
-    ...SHADOWS.card,
   },
-  insightHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  insightIconBg: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: COLORS.tintLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  insightContent: {
-    flex: 1,
-    marginLeft: SPACING.md,
-  },
-  insightLabel: {
-    fontSize: FONT_SIZES.caption2,
-    fontWeight: '600',
-    color: BRAND.blue,
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  insightText: {
-    fontSize: FONT_SIZES.body,
-    color: COLORS.textPrimary,
-    lineHeight: 22,
-  },
-  insightDetail: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: SPACING.sm,
-    paddingTop: SPACING.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: COLORS.divider,
-    gap: SPACING.xs,
-  },
-  insightDetailText: {
-    flex: 1,
-    fontSize: FONT_SIZES.footnote,
+  quoteText: {
+    fontSize: FONT_SIZES.subheadline,
+    fontStyle: 'italic',
     color: COLORS.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
   },
 
   // Duration Selection
@@ -939,5 +1179,134 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.subtle,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  // Add Name Hint
+  addNameHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.tintLight,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADIUS.full,
+    marginLeft: SPACING.sm,
+    gap: 4,
+  },
+  addNameText: {
+    fontSize: FONT_SIZES.caption2,
+    fontWeight: '600',
+    color: BRAND.blue,
+  },
+
+  // Session Status Bar
+  statusBar: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.lg,
+    ...SHADOWS.sm,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+  },
+  statusItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statusLabel: {
+    fontSize: FONT_SIZES.caption1,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  statusValue: {
+    fontSize: FONT_SIZES.body,
+    color: COLORS.textPrimary,
+    fontWeight: '700',
+    marginLeft: 'auto' as any,
+  },
+  statusDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: COLORS.border,
+    marginHorizontal: SPACING.sm,
+  },
+
+  // Name Modal
+  nameModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.lg,
+  },
+  nameModalContent: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.xl,
+    width: '100%',
+    maxWidth: 340,
+    ...SHADOWS.lg,
+  },
+  nameModalHeader: {
+    alignItems: 'center',
+    marginBottom: SPACING.lg,
+  },
+  nameModalTitle: {
+    fontSize: FONT_SIZES.title2,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.xs,
+  },
+  nameModalSubtitle: {
+    fontSize: FONT_SIZES.body,
+    color: COLORS.textSecondary,
+  },
+  nameInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.subtle,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    marginBottom: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  nameInput: {
+    flex: 1,
+    fontSize: FONT_SIZES.body,
+    color: COLORS.textPrimary,
+    paddingVertical: SPACING.sm,
+  },
+  nameModalButtons: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  nameModalCancelBtn: {
+    flex: 1,
+    paddingVertical: SPACING.md,
+    alignItems: 'center',
+    backgroundColor: COLORS.subtle,
+    borderRadius: RADIUS.lg,
+  },
+  nameModalCancelText: {
+    fontSize: FONT_SIZES.body,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  nameModalSaveBtn: {
+    flex: 1,
+    borderRadius: RADIUS.lg,
+    overflow: 'hidden',
+  },
+  nameModalSaveGradient: {
+    paddingVertical: SPACING.md,
+    alignItems: 'center',
+  },
+  nameModalSaveText: {
+    fontSize: FONT_SIZES.body,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

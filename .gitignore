@@ -36,6 +36,14 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Build artifacts
+*.aab
+*.apk
+*.ipa
+
+# Secrets
+google-services-key.json
+
 # generated native folders
 /ios
 /android

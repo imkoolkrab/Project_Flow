@@ -9,3 +9,7 @@ export { InsightsScreen } from './InsightsScreen';
 export { OnboardingScreen } from './OnboardingScreen';
 export type { OnboardingSettings } from './OnboardingScreen';
 export { WellnessScreen } from './WellnessScreen';
+
+// Premium Features
+export { ImpactScreen } from './ImpactScreen';
+export { SocialScreen } from './SocialScreen';
