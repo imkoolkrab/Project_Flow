@@ -1,0 +1,15 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background with gradient -->
+  <defs>
+    <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#007AFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5856D6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square background -->
+  <rect width="48" height="48" rx="12" fill="url(#flowGradient)"/>
+
+  <!-- Lightning bolt icon -->
+  <path d="M28 12L18 26H24L20 36L30 22H24L28 12Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

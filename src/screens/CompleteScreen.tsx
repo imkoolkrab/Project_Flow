@@ -9,6 +9,7 @@ import {
   ScrollView,
   Platform,
   Modal,
+  Alert,
 } from 'react-native';
 import { COLORS, SPACING, RADIUS, BRAND } from '../constants/theme';
 import { useSession } from '../hooks/useSession';
@@ -18,6 +19,11 @@ import { FocusModeConfig } from '../types';
 import { checkAchievements, Achievement } from '../utils/achievements';
 import { useAI } from '../hooks/useAI';
 import { getPostSessionWellness } from '../services/ai/wellnessAI';
+import { featureGating } from '../services/featureGating';
+import { activationEngine } from '../services/activationEngine';
+import { productAnalytics } from '../services/productAnalytics';
+import { challengesAndStreaks } from '../services/challengesAndStreaks';
+import { contextualNotifications } from '../services/contextualNotifications';
 
 interface CompleteScreenProps {
   mode: FocusModeConfig;
@@ -145,11 +151,44 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
     setSelectedMood(value);
   };
 
-  const handleDone = () => {
+  const handleDone = async () => {
+    // 1. Update the session with rating
     if (selectedMood) {
-      // Update the session with rating
       addSession(mode.id, mode.duration, true, { rating: selectedMood });
     }
+
+    // 2. Record session in activation journey
+    const { milestone } = await activationEngine.recordSession();
+    if (milestone) {
+      // Show milestone celebration
+      Alert.alert(
+        milestone.celebrationMessage || '🎉 Milestone Reached!',
+        `You earned ${milestone.xpReward} XP!${milestone.unlock ? `\n\n✨ ${milestone.unlock}` : ''}`,
+        [{ text: 'Awesome!', style: 'default' }]
+      );
+    }
+
+    // 3. Update streak
+    const { streakChanged, milestone: streakMilestone } = await challengesAndStreaks.updateStreak();
+    if (streakMilestone) {
+      contextualNotifications.notifyStreakMilestone(streakMilestone.days);
+    }
+
+    // 4. Update challenges
+    await challengesAndStreaks.updateChallengeProgress({
+      mode: mode.id,
+      duration: mode.duration,
+      completed: true,
+      startTime: Date.now() - mode.duration * 60 * 1000,
+    });
+
+    // 5. Increment session count for free tier tracking
+    await featureGating.incrementSessionCount();
+
+    // 6. Track analytics
+    await productAnalytics.trackSessionComplete(mode.id, mode.duration, mode.duration);
+
+    // 7. Done!
     onDone();
   };
 

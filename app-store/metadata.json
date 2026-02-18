@@ -1,0 +1,150 @@
+{
+  "app": {
+    "name": "Flow - Focus Timer",
+    "subtitle": "Deep Work & Productivity",
+    "bundleId": "com.flow.focustimer",
+    "version": "1.0.0",
+    "buildNumber": "1",
+    "primaryCategory": "Productivity",
+    "secondaryCategory": "Health & Fitness",
+    "contentRating": "4+",
+    "copyright": "2024 Flow App",
+    "supportUrl": "https://flowapp.com/support",
+    "privacyPolicyUrl": "https://flowapp.com/privacy",
+    "marketingUrl": "https://flowapp.com"
+  },
+  "localizations": {
+    "en-US": {
+      "name": "Flow - Focus Timer",
+      "subtitle": "Deep Work & Productivity",
+      "description": "Flow is the ultimate focus timer designed to help you achieve deep work and maximize productivity. Built on proven techniques like the Pomodoro method, Flow goes beyond simple timers to provide a complete productivity ecosystem.\n\nKEY FEATURES:\n\n🎯 Smart Focus Timer\n• Customizable session lengths (15-90 minutes)\n• Ambient sounds and music for concentration\n• Break reminders to prevent burnout\n• Background timer with notifications\n\n📊 Focus DNA Analytics\n• Discover your unique focus patterns\n• Identify peak productivity hours\n• Track improvements over time\n• AI-powered insights and recommendations\n\n🏆 Gamification & Achievements\n• Earn badges for focus milestones\n• Build and maintain focus streaks\n• Level up your productivity skills\n• Unlock premium themes and sounds\n\n👥 Social Features\n• Focus battles with friends\n• Accountability partnerships\n• Global and friend leaderboards\n• Share achievements and progress\n\n⌚ Apple Watch & Widgets\n• Start sessions from your wrist\n• Home screen widgets for quick access\n• Complications for watch faces\n• Haptic milestone alerts\n\n🧘 Wellness Integration\n• Guided breathing exercises\n• Mindfulness break activities\n• Focus zone quiet hours\n• Burnout prevention alerts\n\nPREMIUM SUBSCRIPTION:\n• Unlimited focus sessions\n• Advanced analytics & Focus DNA\n• All ambient sounds & themes\n• Priority support\n\nSubscriptions auto-renew unless cancelled 24 hours before period end. Manage subscriptions in Account Settings.\n\nTerms: flowapp.com/terms\nPrivacy: flowapp.com/privacy",
+      "keywords": "focus,timer,pomodoro,productivity,deep work,concentration,study,work,time management,habits,wellness,mindfulness",
+      "promotionalText": "Transform your productivity with intelligent focus sessions",
+      "whatsNew": "Welcome to Flow 1.0!\n\n• Beautiful, distraction-free timer interface\n• Focus DNA - discover your unique productivity patterns\n• Apple Watch companion app\n• Home screen widgets\n• Ambient sounds for deep concentration\n• Achievements and streaks\n• Social features - focus battles and partnerships\n• Premium subscription for power users",
+      "screenshots": {
+        "iphone65": [
+          "01_timer_screen.png",
+          "02_focus_dna.png",
+          "03_achievements.png",
+          "04_social_features.png",
+          "05_analytics.png",
+          "06_settings.png"
+        ],
+        "iphone55": [
+          "01_timer_screen.png",
+          "02_focus_dna.png",
+          "03_achievements.png",
+          "04_social_features.png",
+          "05_analytics.png"
+        ],
+        "ipad129": [
+          "01_timer_screen.png",
+          "02_focus_dna.png",
+          "03_achievements.png",
+          "04_analytics.png"
+        ]
+      }
+    }
+  },
+  "pricing": {
+    "tier": "Free",
+    "inAppPurchases": [
+      {
+        "id": "flow_premium_monthly",
+        "type": "Auto-Renewable Subscription",
+        "referenceName": "Flow Premium Monthly",
+        "productId": "flow_premium_monthly",
+        "price": 9.99,
+        "subscriptionGroup": "flow_premium",
+        "duration": "1 Month",
+        "localizations": {
+          "en-US": {
+            "displayName": "Flow Premium Monthly",
+            "description": "Unlock all premium features with monthly billing"
+          }
+        }
+      },
+      {
+        "id": "flow_premium_yearly",
+        "type": "Auto-Renewable Subscription",
+        "referenceName": "Flow Premium Yearly",
+        "productId": "flow_premium_yearly",
+        "price": 99.99,
+        "subscriptionGroup": "flow_premium",
+        "duration": "1 Year",
+        "localizations": {
+          "en-US": {
+            "displayName": "Flow Premium Yearly",
+            "description": "Best value! Save 17% with annual billing"
+          }
+        }
+      },
+      {
+        "id": "flow_lifetime",
+        "type": "Non-Consumable",
+        "referenceName": "Flow Lifetime",
+        "productId": "flow_lifetime",
+        "price": 199.99,
+        "localizations": {
+          "en-US": {
+            "displayName": "Flow Lifetime",
+            "description": "One-time purchase for lifetime premium access"
+          }
+        }
+      }
+    ]
+  },
+  "review": {
+    "demoCredentials": {
+      "username": "demo@flowapp.com",
+      "password": "Demo123!",
+      "notes": "Demo account has premium features enabled for review purposes"
+    },
+    "reviewNotes": "Flow is a focus timer and productivity app. The app requires no special hardware. Premium features can be tested using the demo account provided. The Apple Watch companion app syncs with the main app via WatchConnectivity.",
+    "appUsesIdfa": false,
+    "exportCompliance": {
+      "usesEncryption": true,
+      "encryptionType": "Standard HTTPS/TLS for API communication only",
+      "exemption": true
+    }
+  },
+  "ageRating": {
+    "kidsCategory": false,
+    "madeForKids": false,
+    "ageRestrictions": {
+      "alcoholTobaccoDrugs": "none",
+      "contests": "none",
+      "gambling": "none",
+      "horror": "none",
+      "matureContent": "none",
+      "medicalInfo": "none",
+      "profanity": "none",
+      "sexualContent": "none",
+      "violence": "none"
+    }
+  },
+  "privacy": {
+    "privacyPolicyUrl": "https://flowapp.com/privacy",
+    "dataCollection": [
+      {
+        "type": "Contact Info",
+        "purpose": "App Functionality",
+        "linked": true,
+        "tracking": false
+      },
+      {
+        "type": "Usage Data",
+        "purpose": "Analytics, Product Personalization",
+        "linked": true,
+        "tracking": false
+      },
+      {
+        "type": "Identifiers",
+        "purpose": "App Functionality",
+        "linked": true,
+        "tracking": false
+      }
+    ],
+    "trackingDescription": "Flow does not track users across other companies' apps or websites."
+  }
+}

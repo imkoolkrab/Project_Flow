@@ -1,0 +1,17 @@
+# Fastlane Appfile
+# App-specific configuration
+
+# App Store Connect
+app_identifier("com.flow.focustimer")
+apple_id("developer@flowapp.com")
+itc_team_id("123456789")  # App Store Connect Team ID
+team_id("ABCD1234EF")     # Developer Portal Team ID
+
+# For multiple apps in the project
+for_platform :ios do
+  app_identifier("com.flow.focustimer")
+end
+
+for_platform :watchos do
+  app_identifier("com.flow.focustimer.watchkitapp")
+end

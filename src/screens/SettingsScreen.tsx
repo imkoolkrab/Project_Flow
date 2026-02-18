@@ -18,6 +18,7 @@ import {
   Switch,
   Alert,
   Modal,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -29,9 +30,11 @@ import {
   FONT_SIZES,
   ICON_SIZE,
   BRAND,
+  getAppThemeById,
 } from '../constants/theme';
 import { useStore, clearAllData } from '../hooks/useStore';
 import { Card, ClockPicker } from '../components';
+import { ThemePicker } from '../components/ThemePicker';
 import { getClockById } from '../constants/clockStyles';
 import {
   notificationService,
@@ -163,8 +166,11 @@ export function SettingsScreen() {
   const [reminderTime, setReminderTime] = useStore<string>('reminderTime', '09:00');
   const [streakAlerts, setStreakAlerts] = useStore<boolean>('streakAlerts', true);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [appThemeId, setAppThemeId] = useStore<string>('appThemeId', 'ocean-blue');
+  const [showThemePicker, setShowThemePicker] = useState(false);
 
   const selectedClock = getClockById(clockId);
+  const selectedTheme = getAppThemeById(appThemeId);
 
   const handleNotificationToggle = (enabled: boolean) => {
     setNotificationsEnabled(enabled);
@@ -220,6 +226,20 @@ export function SettingsScreen() {
           <ClockPicker
             selectedClock={selectedClock}
             onSelect={(clock) => setClockId(clock.id)}
+          />
+        </View>
+
+        {/* App Theme */}
+        <Text style={styles.sectionLabel}>APP THEME</Text>
+        <View style={styles.card}>
+          <SettingRow
+            icon="color-palette"
+            iconBg={selectedTheme.brand.blue}
+            label="Color Theme"
+            value={selectedTheme.name}
+            type="value"
+            showChevron
+            onPress={() => setShowThemePicker(true)}
           />
         </View>
 
@@ -343,6 +363,81 @@ export function SettingsScreen() {
           />
         </View>
 
+        {/* Legal */}
+        <Text style={styles.sectionLabel}>LEGAL</Text>
+        <View style={styles.card}>
+          <SettingRow
+            icon="document-text"
+            iconBg="#007AFF"
+            label="Privacy Policy"
+            type="button"
+            showChevron
+            onPress={() => Linking.openURL('https://flowapp.com/privacy')}
+          />
+          <View style={styles.divider} />
+          <SettingRow
+            icon="shield-checkmark"
+            iconBg="#34C759"
+            label="Terms of Service"
+            type="button"
+            showChevron
+            onPress={() => Linking.openURL('https://flowapp.com/terms')}
+          />
+          <View style={styles.divider} />
+          <SettingRow
+            icon="document"
+            iconBg="#FF9500"
+            label="Licenses"
+            description="Open source libraries"
+            type="button"
+            showChevron
+            onPress={() => Alert.alert(
+              'Open Source Licenses',
+              'Flow uses the following open source libraries:\n\n• React Native\n• Expo\n• React Navigation\n• AsyncStorage\n• Ionicons\n• expo-linear-gradient\n• react-native-svg\n\nAll libraries are used under their respective open source licenses.'
+            )}
+          />
+        </View>
+
+        {/* Support */}
+        <Text style={styles.sectionLabel}>SUPPORT</Text>
+        <View style={styles.card}>
+          <SettingRow
+            icon="mail"
+            iconBg="#007AFF"
+            label="Contact Support"
+            description="support@flowapp.com"
+            type="button"
+            showChevron
+            onPress={() => Linking.openURL('mailto:support@flowapp.com')}
+          />
+          <View style={styles.divider} />
+          <SettingRow
+            icon="star"
+            iconBg="#FFCC00"
+            label="Rate Flow"
+            description="Love the app? Leave a review!"
+            type="button"
+            showChevron
+            onPress={() => Alert.alert(
+              'Rate Flow',
+              'Thanks for considering rating Flow! This feature will open the App Store when the app is published.'
+            )}
+          />
+          <View style={styles.divider} />
+          <SettingRow
+            icon="share-social"
+            iconBg="#5856D6"
+            label="Share Flow"
+            description="Tell your friends about Flow"
+            type="button"
+            showChevron
+            onPress={() => Alert.alert(
+              'Share Flow',
+              'Thanks for sharing! Sharing functionality will be available when the app is published.'
+            )}
+          />
+        </View>
+
         {/* Bottom spacing */}
         <View style={{ height: LAYOUT.tabBarHeight + SPACING.lg }} />
       </ScrollView>
@@ -353,6 +448,14 @@ export function SettingsScreen() {
         currentTime={reminderTime}
         onSelect={handleReminderTimeChange}
         onClose={() => setShowTimePicker(false)}
+      />
+
+      {/* Theme Picker Modal */}
+      <ThemePicker
+        visible={showThemePicker}
+        selectedThemeId={appThemeId}
+        onSelect={setAppThemeId}
+        onClose={() => setShowThemePicker(false)}
       />
     </SafeAreaView>
   );

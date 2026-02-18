@@ -1,21 +1,11 @@
-import { Audio } from 'expo-av';
 import * as Haptics from 'expo-haptics';
 
 class SoundService {
   private isLoaded: boolean = false;
 
   async init() {
-    if (this.isLoaded) return;
-    try {
-      await Audio.setAudioModeAsync({
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: false,
-        shouldDuckAndroid: true,
-      });
-      this.isLoaded = true;
-    } catch (error) {
-      console.log('Audio init failed:', error);
-    }
+    // Haptics-only service, no audio setup needed
+    this.isLoaded = true;
   }
 
   async playTick(enabled: boolean = true) {

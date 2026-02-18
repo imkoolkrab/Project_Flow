@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useStore } from './useStore';
+import { useBatchedStore } from './useBatchedStore';
 import { Session, FocusMode } from '../types';
 import { generateId } from '../utils/formatTime';
 
@@ -13,8 +13,8 @@ export interface SessionStats {
 }
 
 export function useSession() {
-  const [sessions, setSessions] = useStore<Session[]>('sessions', []);
-  const [streak, setStreak] = useStore<number>('streak', 0);
+  const [sessions, setSessions] = useBatchedStore<Session[]>('sessions', []);
+  const [streak, setStreak] = useBatchedStore<number>('streak', 0);
 
   const addSession = useCallback((
     mode: FocusMode,
