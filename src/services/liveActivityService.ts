@@ -12,7 +12,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 export type ActivityState = 'focus' | 'break' | 'paused' | 'completed';
 
@@ -118,7 +118,7 @@ export class LiveActivityService {
       sessionsCompleted: await this.getSessionsCompleted(),
       state: 'focus',
       isPaused: false,
-      accentColor: '#007AFF',
+      accentColor: '#0D7C66',
       category,
     };
 
@@ -165,7 +165,7 @@ export class LiveActivityService {
       sessionsCompleted: await this.getSessionsCompleted(),
       state: 'break',
       isPaused: false,
-      accentColor: breakType === 'short' ? '#34C759' : '#5856D6',
+      accentColor: breakType === 'short' ? '#34C759' : '#14A38B',
     };
 
     await this.saveActivityData(activityData);

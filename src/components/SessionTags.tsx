@@ -56,21 +56,21 @@ export interface TaggedSession {
 // Pre-defined tags
 export const DEFAULT_TAGS: Tag[] = [
   { id: 'work', name: 'Work', color: '#3B82F6', icon: '💼', usageCount: 0 },
-  { id: 'study', name: 'Study', color: '#8B5CF6', icon: '📚', usageCount: 0 },
-  { id: 'creative', name: 'Creative', color: '#EC4899', icon: '🎨', usageCount: 0 },
+  { id: 'study', name: 'Study', color: '#E8863A', icon: '📚', usageCount: 0 },
+  { id: 'creative', name: 'Creative', color: '#0D7C66', icon: '🎨', usageCount: 0 },
   { id: 'personal', name: 'Personal', color: '#22C55E', icon: '🏠', usageCount: 0 },
   { id: 'coding', name: 'Coding', color: '#06B6D4', icon: '💻', usageCount: 0 },
   { id: 'writing', name: 'Writing', color: '#F59E0B', icon: '✍️', usageCount: 0 },
   { id: 'reading', name: 'Reading', color: '#84CC16', icon: '📖', usageCount: 0 },
-  { id: 'design', name: 'Design', color: '#F472B6', icon: '🎨', usageCount: 0 },
-  { id: 'planning', name: 'Planning', color: '#A855F7', icon: '📋', usageCount: 0 },
+  { id: 'design', name: 'Design', color: '#14A38B', icon: '🎨', usageCount: 0 },
+  { id: 'planning', name: 'Planning', color: '#F0A868', icon: '📋', usageCount: 0 },
   { id: 'meetings', name: 'Meetings', color: '#EF4444', icon: '👥', usageCount: 0 },
 ];
 
 // Color options for custom tags/projects
 const COLOR_OPTIONS = [
-  '#3B82F6', '#8B5CF6', '#EC4899', '#22C55E', '#06B6D4',
-  '#F59E0B', '#EF4444', '#84CC16', '#F472B6', '#A855F7',
+  '#3B82F6', '#E8863A', '#0D7C66', '#22C55E', '#06B6D4',
+  '#F59E0B', '#EF4444', '#84CC16', '#14A38B', '#F0A868',
 ];
 
 // Icon options

@@ -100,13 +100,13 @@ export const COMPLICATION_TEMPLATES: Record<ComplicationType, (data: WatchSessio
     title: 'Focus',
     progress: data.isActive ? data.progress : data.todayFocusMinutes / 90,
     imageSystemName: data.isActive ? 'timer' : 'target',
-    tintColor: data.isActive ? '#007AFF' : '#34C759',
+    tintColor: data.isActive ? '#0D7C66' : '#34C759',
   }),
   modularSmall: (data) => ({
     type: 'modularSmall',
     title: data.isActive ? formatTime(data.remainingTime || 0) : `${data.todayFocusMinutes}m`,
     imageSystemName: data.isActive ? 'timer' : 'flame.fill',
-    tintColor: '#007AFF',
+    tintColor: '#0D7C66',
   }),
   modularLarge: (data) => ({
     type: 'modularLarge',
@@ -116,7 +116,7 @@ export const COMPLICATION_TEMPLATES: Record<ComplicationType, (data: WatchSessio
       ? `${Math.round((data.progress || 0) * 100)}% complete`
       : `${data.currentStreak} day streak`,
     progress: data.isActive ? data.progress : undefined,
-    tintColor: '#007AFF',
+    tintColor: '#0D7C66',
   }),
   utilitarianSmall: (data) => ({
     type: 'utilitarianSmall',
@@ -136,7 +136,7 @@ export const COMPLICATION_TEMPLATES: Record<ComplicationType, (data: WatchSessio
     title: data.isActive ? 'Focus' : 'Flow',
     shortText: data.isActive ? formatTime(data.remainingTime || 0) : `${data.todayFocusMinutes}m`,
     progress: data.isActive ? data.progress : data.todayFocusMinutes / 90,
-    tintColor: '#007AFF',
+    tintColor: '#0D7C66',
   }),
   graphicCircular: (data) => ({
     type: 'graphicCircular',
@@ -144,7 +144,7 @@ export const COMPLICATION_TEMPLATES: Record<ComplicationType, (data: WatchSessio
     shortText: data.isActive ? undefined : 'min',
     progress: data.isActive ? data.progress : data.todayFocusMinutes / 90,
     imageSystemName: data.isActive ? 'timer' : 'target',
-    tintColor: '#007AFF',
+    tintColor: '#0D7C66',
   }),
   graphicRectangular: (data) => ({
     type: 'graphicRectangular',
@@ -154,14 +154,14 @@ export const COMPLICATION_TEMPLATES: Record<ComplicationType, (data: WatchSessio
       ? `${data.currentHeartRate ? `${data.currentHeartRate} BPM • ` : ''}${Math.round((data.progress || 0) * 100)}%`
       : `${data.todaySessionsCompleted} sessions • ${data.currentStreak} day streak`,
     progress: data.isActive ? data.progress : undefined,
-    tintColor: '#007AFF',
+    tintColor: '#0D7C66',
   }),
   graphicExtraLarge: (data) => ({
     type: 'graphicExtraLarge',
     title: data.isActive ? formatTime(data.remainingTime || 0) : `${data.todayFocusMinutes}`,
     shortText: data.isActive ? 'remaining' : 'minutes',
     progress: data.isActive ? data.progress : data.todayFocusMinutes / 90,
-    tintColor: '#007AFF',
+    tintColor: '#0D7C66',
   }),
 };
 

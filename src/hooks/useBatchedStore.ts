@@ -189,7 +189,7 @@ export function setupStorageQueueListeners() {
 export function useBatchedStore<T>(
   key: string,
   initialValue: T
-): [T, (value: T) => void, boolean] {
+): [T, (value: T | ((prev: T) => T)) => void, boolean] {
   const storageKey = `flow_${key}`;
   const [state, setState] = useState<T>(initialValue);
   const [loading, setLoading] = useState(true);
@@ -236,14 +236,22 @@ export function useBatchedStore<T>(
   /**
    * Set value with batched write
    * Updates state immediately, queues write for later
+   * Supports both direct values and functional updates: setValue(prev => newValue)
    */
   const setValue = useCallback(
-    (newValue: T) => {
-      // Immediate UI update
-      setState(newValue);
-
-      // Batched write to storage
-      storageQueue.enqueue(storageKey, newValue);
+    (newValue: T | ((prev: T) => T)) => {
+      if (typeof newValue === 'function') {
+        // Functional update: compute next value inside setState to get current state
+        setState(prev => {
+          const nextValue = (newValue as (prev: T) => T)(prev);
+          storageQueue.enqueue(storageKey, nextValue);
+          return nextValue;
+        });
+      } else {
+        // Direct value update
+        setState(newValue);
+        storageQueue.enqueue(storageKey, newValue);
+      }
     },
     [storageKey]
   );

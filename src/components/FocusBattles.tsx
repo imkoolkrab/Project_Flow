@@ -234,7 +234,7 @@ function PlayerCard({ player, isCurrentUser, showScore }: PlayerCardProps) {
       {showScore && (
         <View style={styles.playerScore}>
           <LinearGradient
-            colors={player.focusScore >= 80 ? ['#34C759', '#30D158'] : ['#FF9500', '#FFCC00']}
+            colors={player.focusScore >= 80 ? ['#34C759', '#30D158'] : ['#E8863A', '#FFCC00']}
             style={styles.scoreGradient}
           >
             <Text style={styles.scoreValue}>{player.focusScore}%</Text>

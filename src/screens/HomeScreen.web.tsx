@@ -72,11 +72,11 @@ const CLOCK_STYLES: ClockStyle[] = [
     name: 'Ocean Flow',
     emoji: '🌊',
     face: '#FFFFFF',
-    hourHand: '#007AFF',
-    minuteHand: '#007AFF',
-    secondHand: '#FF2D55',
-    center: '#007AFF',
-    markers: '#0051D4',
+    hourHand: '#0D7C66',
+    minuteHand: '#0D7C66',
+    secondHand: '#E8863A',
+    center: '#0D7C66',
+    markers: '#095C4B',
     description: 'Flow signature',
   },
   {
@@ -173,8 +173,8 @@ const COLORS = {
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
-  pink: '#FF2D55',
+  blue: '#0D7C66',
+  pink: '#E8863A',
   success: '#34C759',
 };
 
@@ -927,7 +927,7 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
           onPress={() => setShowMeditation(true)}
           activeOpacity={0.7}
         >
-          <Ionicons name="flower" size={28} color="#5856D6" />
+          <Ionicons name="flower" size={28} color="#14A38B" />
           <Text style={styles.actionLabel}>Meditate</Text>
           <Text style={styles.actionDuration}>3-15 min</Text>
         </TouchableOpacity>
@@ -1216,7 +1216,7 @@ const styles = StyleSheet.create({
   },
   durationButtonActive: {
     borderColor: COLORS.blue,
-    backgroundColor: '#E5F1FF',
+    backgroundColor: '#E8F5F1',
   },
   durationText: {
     fontSize: 24,

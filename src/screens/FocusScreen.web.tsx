@@ -20,8 +20,8 @@ const COLORS = {
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
-  pink: '#FF2D55',
+  blue: '#0D7C66',
+  pink: '#E8863A',
   success: '#34C759',
 };
 

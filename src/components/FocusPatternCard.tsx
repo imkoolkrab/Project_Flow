@@ -20,14 +20,14 @@ interface FocusPatternCardProps {
 const PATTERN_CONFIG = {
   'morning-person': {
     icon: 'sunny',
-    color: '#FF9500',
-    gradient: ['#FF9500', '#FF8800'],
+    color: '#E8863A',
+    gradient: ['#E8863A', '#D67830'],
     emoji: '🌅',
   },
   'night-owl': {
     icon: 'moon',
-    color: '#5856D6',
-    gradient: ['#5856D6', '#4740C4'],
+    color: '#14A38B',
+    gradient: ['#14A38B', '#0D7C66'],
     emoji: '🦉',
   },
   'afternoon-peak': {
@@ -38,8 +38,8 @@ const PATTERN_CONFIG = {
   },
   'consistent': {
     icon: 'stats-chart',
-    color: '#007AFF',
-    gradient: ['#007AFF', '#0051D5'],
+    color: '#0D7C66',
+    gradient: ['#0D7C66', '#095C4B'],
     emoji: '📊',
   },
 };

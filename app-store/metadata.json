@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Flow - Focus Timer",
-    "subtitle": "Deep Work & Productivity",
+    "subtitle": "ADHD-Friendly Deep Work Timer",
     "bundleId": "com.flow.focustimer",
     "version": "1.0.0",
     "buildNumber": "1",
@@ -16,10 +16,10 @@
   "localizations": {
     "en-US": {
       "name": "Flow - Focus Timer",
-      "subtitle": "Deep Work & Productivity",
+      "subtitle": "ADHD-Friendly Deep Work Timer",
       "description": "Flow is the ultimate focus timer designed to help you achieve deep work and maximize productivity. Built on proven techniques like the Pomodoro method, Flow goes beyond simple timers to provide a complete productivity ecosystem.\n\nKEY FEATURES:\n\n🎯 Smart Focus Timer\n• Customizable session lengths (15-90 minutes)\n• Ambient sounds and music for concentration\n• Break reminders to prevent burnout\n• Background timer with notifications\n\n📊 Focus DNA Analytics\n• Discover your unique focus patterns\n• Identify peak productivity hours\n• Track improvements over time\n• AI-powered insights and recommendations\n\n🏆 Gamification & Achievements\n• Earn badges for focus milestones\n• Build and maintain focus streaks\n• Level up your productivity skills\n• Unlock premium themes and sounds\n\n👥 Social Features\n• Focus battles with friends\n• Accountability partnerships\n• Global and friend leaderboards\n• Share achievements and progress\n\n⌚ Apple Watch & Widgets\n• Start sessions from your wrist\n• Home screen widgets for quick access\n• Complications for watch faces\n• Haptic milestone alerts\n\n🧘 Wellness Integration\n• Guided breathing exercises\n• Mindfulness break activities\n• Focus zone quiet hours\n• Burnout prevention alerts\n\nPREMIUM SUBSCRIPTION:\n• Unlimited focus sessions\n• Advanced analytics & Focus DNA\n• All ambient sounds & themes\n• Priority support\n\nSubscriptions auto-renew unless cancelled 24 hours before period end. Manage subscriptions in Account Settings.\n\nTerms: flowapp.com/terms\nPrivacy: flowapp.com/privacy",
-      "keywords": "focus,timer,pomodoro,productivity,deep work,concentration,study,work,time management,habits,wellness,mindfulness",
-      "promotionalText": "Transform your productivity with intelligent focus sessions",
+      "keywords": "pomodoro,focus timer,productivity,study,deep work,adhd,concentration,time management,habits,flow",
+      "promotionalText": "ADHD-friendly focus timer with AI coaching, body doubling, and real-world impact. Build unstoppable focus habits.",
       "whatsNew": "Welcome to Flow 1.0!\n\n• Beautiful, distraction-free timer interface\n• Focus DNA - discover your unique productivity patterns\n• Apple Watch companion app\n• Home screen widgets\n• Ambient sounds for deep concentration\n• Achievements and streaks\n• Social features - focus battles and partnerships\n• Premium subscription for power users",
       "screenshots": {
         "iphone65": [

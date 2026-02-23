@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ViewStyle, Animated, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, Circle, G, Rect } from 'react-native-svg';
-import { BRAND, COLORS, SHADOWS } from '../constants/theme';
+import { BRAND, COLORS, SHADOWS, FONTS } from '../constants/theme';
 
 /**
  * Flow Logo - FAANG-Quality Infinity Flow Design
@@ -23,54 +23,54 @@ import { BRAND, COLORS, SHADOWS } from '../constants/theme';
  * Inspiration: Apollo, Notion, Linear, Premium iOS apps
  */
 
-// Premium Brand Themes - Professional & Modern
+// Premium Brand Themes - Numerology Elemental Palette
 const LOGO_THEMES = {
-  // Ocean Blue - Calm, focused, professional (ACTIVE)
+  // Emerald Teal - Growth, balance, flow (ACTIVE - Wood element)
+  emerald: {
+    gradient: ['#0D7C66', '#14A38B', '#E8F5F1'] as const,
+    shadow: '#0D7C66',
+    text: '#0D7C66',
+    accent: '#E8863A',
+  },
+  // Deep Ocean - Calm, focused, professional
   ocean: {
-    gradient: ['#0EA5E9', '#06B6D4', '#22D3EE'] as const,
-    shadow: '#0EA5E9',
-    text: '#0EA5E9',
-    accent: '#06B6D4',
+    gradient: ['#0A6E7A', '#0E8E9A', '#E5F3F5'] as const,
+    shadow: '#0A6E7A',
+    text: '#0A6E7A',
+    accent: '#D4A017',
   },
-  // Deep Purple - Creative, premium, modern
-  purple: {
-    gradient: ['#8B5CF6', '#A78BFA', '#C4B5FD'] as const,
-    shadow: '#8B5CF6',
-    text: '#8B5CF6',
-    accent: '#A78BFA',
+  // Forest Gold - Natural warmth, organic
+  forest: {
+    gradient: ['#1A7A4C', '#2A9A66', '#E6F4EA'] as const,
+    shadow: '#1A7A4C',
+    text: '#1A7A4C',
+    accent: '#D4A017',
   },
-  // Mint Green - Fresh, growth, wellness
-  mint: {
-    gradient: ['#10B981', '#34D399', '#6EE7B7'] as const,
-    shadow: '#10B981',
-    text: '#10B981',
-    accent: '#34D399',
-  },
-  // Sunset Orange - Energy, warmth, motivation
+  // Sunset Orange - Fire element, energy, motivation
   sunset: {
-    gradient: ['#F59E0B', '#FBBF24', '#FCD34D'] as const,
-    shadow: '#F59E0B',
-    text: '#F59E0B',
-    accent: '#FBBF24',
+    gradient: ['#E8863A', '#F0A868', '#FFF3E8'] as const,
+    shadow: '#E8863A',
+    text: '#C26A2B',
+    accent: '#D4A017',
   },
-  // Rose Pink with Silver - Premium metallic fuchsia-silver blend
-  rose: {
-    gradient: ['#EC4899', '#E880C0', '#D8D8D8'] as const,
-    shadow: '#EC4899',
-    text: '#C44D92',
-    accent: '#E880C0',
+  // Midnight Teal - Deep, creative, premium
+  midnight: {
+    gradient: ['#095C4B', '#0D7C66', '#E0F0EC'] as const,
+    shadow: '#095C4B',
+    text: '#095C4B',
+    accent: '#F0943F',
   },
-  // Indigo - Professional, trustworthy, focused
-  indigo: {
-    gradient: ['#6366F1', '#818CF8', '#A5B4FC'] as const,
-    shadow: '#6366F1',
-    text: '#6366F1',
-    accent: '#818CF8',
+  // Sage - Soft, muted, calming
+  sage: {
+    gradient: ['#4A8C6F', '#6AA88C', '#EAF4EF'] as const,
+    shadow: '#4A8C6F',
+    text: '#4A8C6F',
+    accent: '#E8863A',
   },
 };
 
-// Active theme - Rose/Fuchsia for vibrant, energetic, modern aesthetic
-const ACTIVE_THEME = LOGO_THEMES.rose;
+// Active theme - Emerald Teal for growth, balance, and flow
+const ACTIVE_THEME = LOGO_THEMES.emerald;
 
 const GRADIENT_COLORS = {
   primary: ACTIVE_THEME.gradient,
@@ -412,17 +412,15 @@ const styles = StyleSheet.create({
   // Typography - elegant, modern feel
   wordmark: {
     fontWeight: '700',
+    fontFamily: FONTS.display,
     color: ACTIVE_THEME.text,
     letterSpacing: 0.5,
     textTransform: 'lowercase',
-    ...Platform.select({
-      ios: { fontFamily: 'System' },
-      android: { fontFamily: 'sans-serif-medium' },
-    }),
   },
   tagline: {
     fontSize: 9,
     fontWeight: '600',
+    fontFamily: FONTS.semibold,
     color: ACTIVE_THEME.accent,
     letterSpacing: 3,
     marginTop: 2,
@@ -438,14 +436,11 @@ const styles = StyleSheet.create({
   },
   animatedWordmark: {
     fontWeight: '700',
+    fontFamily: FONTS.display,
     color: ACTIVE_THEME.text,
     letterSpacing: 1,
     marginTop: 20,
     textTransform: 'lowercase',
-    ...Platform.select({
-      ios: { fontFamily: 'System' },
-      android: { fontFamily: 'sans-serif-medium' },
-    }),
   },
   animatedTagline: {
     fontSize: 14,
@@ -472,13 +467,10 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontWeight: '700',
+    fontFamily: FONTS.display,
     color: ACTIVE_THEME.text,
     letterSpacing: 0.5,
     textTransform: 'lowercase',
-    ...Platform.select({
-      ios: { fontFamily: 'System' },
-      android: { fontFamily: 'sans-serif-medium' },
-    }),
   },
 });
 

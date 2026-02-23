@@ -134,7 +134,7 @@ const generateMockDigest = (): WeeklyDigestData => {
         title: 'Peak Performance: 9-11 AM',
         description: '73% of your most productive sessions were in this window',
         icon: 'analytics',
-        color: '#8B5CF6',
+        color: '#E8863A',
       },
       {
         type: 'tip',
@@ -166,7 +166,7 @@ const WeeklyBarChart: React.FC<{ data: DailyBreakdown[] }> = ({ data }) => {
       <Svg width={chartWidth} height={chartHeight}>
         <Defs>
           <SvgGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#8B5CF6" />
+            <Stop offset="0" stopColor="#E8863A" />
             <Stop offset="1" stopColor="#6366F1" />
           </SvgGradient>
         </Defs>
@@ -495,7 +495,7 @@ export const WeeklyDigestScreen: React.FC<{
                   progress={digest.stats.productivityScore}
                   size={120}
                   strokeWidth={10}
-                  color="#8B5CF6"
+                  color="#E8863A"
                   label="Productivity"
                   value={`${digest.stats.productivityScore}%`}
                 />
@@ -558,7 +558,7 @@ export const WeeklyDigestScreen: React.FC<{
           {/* AI Highlights */}
           <View style={styles.highlightsSection}>
             <View style={styles.sectionHeader}>
-              <Ionicons name="sparkles" size={20} color="#8B5CF6" />
+              <Ionicons name="sparkles" size={20} color="#E8863A" />
               <Text style={styles.sectionTitle}>AI Highlights</Text>
             </View>
             {digest.highlights.map((highlight, index) => (
@@ -614,7 +614,7 @@ export const WeeklyDigestScreen: React.FC<{
           {/* Share CTA */}
           <TouchableOpacity style={styles.shareCTA} onPress={handleShare}>
             <LinearGradient
-              colors={['#6366F1', '#8B5CF6']}
+              colors={['#6366F1', '#E8863A']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.shareCTAGradient}
@@ -645,7 +645,7 @@ export const WeeklyDigestWidget: React.FC<{
       >
         <View style={styles.widgetHeader}>
           <View style={styles.widgetIcon}>
-            <Ionicons name="document-text" size={20} color="#8B5CF6" />
+            <Ionicons name="document-text" size={20} color="#E8863A" />
           </View>
           <Text style={styles.widgetTitle}>Weekly Digest</Text>
           <View style={styles.widgetBadge}>
@@ -679,7 +679,7 @@ export const WeeklyDigestWidget: React.FC<{
 
         <View style={styles.widgetCTA}>
           <Text style={styles.widgetCTAText}>View Full Report</Text>
-          <Ionicons name="chevron-forward" size={16} color="#8B5CF6" />
+          <Ionicons name="chevron-forward" size={16} color="#E8863A" />
         </View>
       </LinearGradient>
     </TouchableOpacity>
@@ -1111,7 +1111,7 @@ const styles = StyleSheet.create({
   widgetCTAText: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
 });
 

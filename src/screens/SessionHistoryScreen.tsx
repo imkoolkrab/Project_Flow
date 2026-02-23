@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,10 +8,69 @@ import {
   Platform,
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { COLORS, SPACING, RADIUS, LAYOUT } from '../constants/theme';
+import { COLORS, SPACING, RADIUS, LAYOUT, ThemeColors } from '../constants/theme';
+import { useThemeColors } from '../contexts/ThemeContext';
+import { storageQueue } from '../hooks/useBatchedStore';
 import { useSession } from '../hooks/useSession';
 import { Session } from '../types';
 import { Card } from '../components';
+
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.bg },
+    screenHeader: { paddingHorizontal: SPACING.md, paddingTop: SPACING.md, paddingBottom: SPACING.sm },
+    title: { fontSize: 28, fontWeight: '700', color: colors.textPrimary },
+    subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
+    listContent: { paddingHorizontal: SPACING.md, paddingBottom: SPACING.xl + LAYOUT.tabBarHeight },
+    header: { marginBottom: SPACING.md },
+    statsCard: { padding: SPACING.md, marginBottom: SPACING.md },
+    statsRow: { flexDirection: 'row' as const, alignItems: 'center' as const },
+    statItem: { flex: 1, alignItems: 'center' as const },
+    statValue: { fontSize: 20, fontWeight: '700', color: colors.textPrimary },
+    statLabel: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
+    statDivider: { width: 1, height: 30, backgroundColor: colors.divider },
+    filterContainer: { flexDirection: 'row' as const, alignItems: 'center' as const, marginBottom: SPACING.sm },
+    filterLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary, marginRight: SPACING.sm },
+    filterChips: { flexDirection: 'row' as const, gap: SPACING.xs },
+    filterChip: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, borderRadius: RADIUS.full, backgroundColor: colors.subtle },
+    filterChipActive: { backgroundColor: colors.tint },
+    filterChipText: { fontSize: 13, fontWeight: '500', color: colors.textSecondary },
+    filterChipTextActive: { color: '#FFFFFF' },
+    sortContainer: { flexDirection: 'row' as const, alignItems: 'center' as const, marginBottom: SPACING.md },
+    sortLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary, marginRight: SPACING.sm },
+    sortButtons: { flexDirection: 'row' as const, gap: SPACING.xs },
+    sortButton: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, borderRadius: RADIUS.sm, borderWidth: 1, borderColor: colors.divider },
+    sortButtonActive: { backgroundColor: colors.tintLight, borderColor: colors.tint },
+    sortButtonText: { fontSize: 13, fontWeight: '500', color: colors.textSecondary },
+    sortButtonTextActive: { color: colors.tint },
+    sessionCard: { marginBottom: SPACING.sm, padding: SPACING.md },
+    sessionRow: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'flex-start' as const },
+    sessionInfo: { flex: 1, marginRight: SPACING.sm },
+    sessionMode: { fontSize: 15, fontWeight: '600', color: colors.textPrimary, marginBottom: 2 },
+    sessionDateTime: { fontSize: 12, color: colors.textTertiary, marginBottom: 2 },
+    sessionIntention: { fontSize: 12, color: colors.textSecondary, fontStyle: 'italic' as const, marginTop: 4 },
+    sessionRight: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: SPACING.sm },
+    sessionDuration: { backgroundColor: colors.subtle, paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADIUS.sm },
+    sessionDurationText: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
+    completedBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.successLight, alignItems: 'center' as const, justifyContent: 'center' as const },
+    completedIcon: { fontSize: 12, color: colors.success },
+    incompleteBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.subtle, alignItems: 'center' as const, justifyContent: 'center' as const },
+    incompleteIcon: { fontSize: 12, color: colors.textTertiary },
+    sessionMeta: { flexDirection: 'row' as const, marginTop: SPACING.sm, paddingTop: SPACING.sm, borderTopWidth: 1, borderTopColor: colors.divider, gap: SPACING.md },
+    metaItem: { flexDirection: 'row' as const, alignItems: 'center' as const },
+    metaLabel: { fontSize: 12, color: colors.textSecondary },
+    emptyContainer: { marginTop: SPACING.xl },
+    emptyCard: { alignItems: 'center' as const, paddingVertical: SPACING.xl * 2 },
+    emptyIcon: { fontSize: 48, marginBottom: SPACING.md },
+    emptyText: { fontSize: 16, fontWeight: '600', color: colors.textSecondary, marginBottom: SPACING.xs },
+    emptySubtext: { fontSize: 14, color: colors.textTertiary, textAlign: 'center' as const, paddingHorizontal: SPACING.lg },
+  });
+}
+
+function useStyles() {
+  const { colors } = useThemeColors();
+  return useMemo(() => makeStyles(colors), [colors]);
+}
 
 // Filter types
 type FilterType = 'all' | 'completed' | 'incomplete';
@@ -22,10 +81,14 @@ const SessionRow = React.memo<{
   session: Session;
   onPress?: () => void;
 }>(({ session, onPress }) => {
+  const styles = useStyles();
   const modeLabels: Record<string, string> = {
     pomodoro: '🍅 Pomodoro',
     deep: '🧠 Deep Focus',
     quick: '⚡ Quick Focus',
+    breathe: '🍃 Breathe',
+    meditate: '🌸 Meditate',
+    stretch: '🧘 Stretch',
   };
 
   const modeLabel = modeLabels[session.mode] || session.mode;
@@ -116,6 +179,7 @@ const ListHeader = React.memo<{
   onFilterChange: (filter: FilterType) => void;
   onSortChange: (sort: SortType) => void;
 }>(({ totalSessions, totalMinutes, completedCount, filter, onFilterChange, sort, onSortChange }) => {
+  const styles = useStyles();
   const completionRate = totalSessions > 0
     ? Math.round((completedCount / totalSessions) * 100)
     : 0;
@@ -202,25 +266,34 @@ const ListHeader = React.memo<{
 ListHeader.displayName = 'ListHeader';
 
 // Empty state component
-const EmptyState = React.memo(() => (
-  <View style={styles.emptyContainer}>
-    <Card style={styles.emptyCard}>
-      <Text style={styles.emptyIcon}>🎯</Text>
-      <Text style={styles.emptyText}>No sessions found</Text>
-      <Text style={styles.emptySubtext}>
-        Start your first focus session to see your history here!
-      </Text>
-    </Card>
-  </View>
-));
+const EmptyState = React.memo(() => {
+  const styles = useStyles();
+  return (
+    <View style={styles.emptyContainer}>
+      <Card style={styles.emptyCard}>
+        <Text style={styles.emptyIcon}>🎯</Text>
+        <Text style={styles.emptyText}>No sessions found</Text>
+        <Text style={styles.emptySubtext}>
+          Start your first focus session to see your history here!
+        </Text>
+      </Card>
+    </View>
+  );
+});
 
 EmptyState.displayName = 'EmptyState';
 
 // Main screen component
 export function SessionHistoryScreen() {
+  const styles = useStyles();
   const { sessions, stats } = useSession();
   const [filter, setFilter] = useState<FilterType>('all');
   const [sort, setSort] = useState<SortType>('date');
+
+  // Force flush any pending writes so latest sessions are visible
+  useEffect(() => {
+    storageQueue.forceFlush();
+  }, []);
 
   // Filter and sort sessions
   const filteredSessions = useMemo(() => {
@@ -323,244 +396,3 @@ export function SessionHistoryScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  screenHeader: {
-    paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.md,
-    paddingBottom: SPACING.sm,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-  },
-  listContent: {
-    paddingHorizontal: SPACING.md,
-    paddingBottom: SPACING.xl + LAYOUT.tabBarHeight,
-  },
-
-  // Header Stats
-  header: {
-    marginBottom: SPACING.md,
-  },
-  statsCard: {
-    padding: SPACING.md,
-    marginBottom: SPACING.md,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statValue: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  statLabel: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-  statDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: COLORS.divider,
-  },
-
-  // Filters
-  filterContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
-  },
-  filterLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-    marginRight: SPACING.sm,
-  },
-  filterChips: {
-    flexDirection: 'row',
-    gap: SPACING.xs,
-  },
-  filterChip: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.subtle,
-  },
-  filterChipActive: {
-    backgroundColor: COLORS.tint,
-  },
-  filterChipText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: COLORS.textSecondary,
-  },
-  filterChipTextActive: {
-    color: COLORS.white,
-  },
-
-  // Sort
-  sortContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  sortLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-    marginRight: SPACING.sm,
-  },
-  sortButtons: {
-    flexDirection: 'row',
-    gap: SPACING.xs,
-  },
-  sortButton: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.divider,
-  },
-  sortButtonActive: {
-    backgroundColor: COLORS.tintLight,
-    borderColor: COLORS.tint,
-  },
-  sortButtonText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: COLORS.textSecondary,
-  },
-  sortButtonTextActive: {
-    color: COLORS.tint,
-  },
-
-  // Session Card
-  sessionCard: {
-    marginBottom: SPACING.sm,
-    padding: SPACING.md,
-  },
-  sessionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  sessionInfo: {
-    flex: 1,
-    marginRight: SPACING.sm,
-  },
-  sessionMode: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginBottom: 2,
-  },
-  sessionDateTime: {
-    fontSize: 12,
-    color: COLORS.textTertiary,
-    marginBottom: 2,
-  },
-  sessionIntention: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    fontStyle: 'italic',
-    marginTop: 4,
-  },
-  sessionRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  sessionDuration: {
-    backgroundColor: COLORS.subtle,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.sm,
-  },
-  sessionDurationText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  completedBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: COLORS.successLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completedIcon: {
-    fontSize: 12,
-    color: COLORS.success,
-  },
-  incompleteBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: COLORS.subtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  incompleteIcon: {
-    fontSize: 12,
-    color: COLORS.textTertiary,
-  },
-  sessionMeta: {
-    flexDirection: 'row',
-    marginTop: SPACING.sm,
-    paddingTop: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
-    gap: SPACING.md,
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  metaLabel: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-  },
-
-  // Empty State
-  emptyContainer: {
-    marginTop: SPACING.xl,
-  },
-  emptyCard: {
-    alignItems: 'center',
-    paddingVertical: SPACING.xl * 2,
-  },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: SPACING.md,
-  },
-  emptyText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.xs,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: COLORS.textTertiary,
-    textAlign: 'center',
-    paddingHorizontal: SPACING.lg,
-  },
-});

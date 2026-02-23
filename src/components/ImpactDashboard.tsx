@@ -30,18 +30,19 @@ import {
   EnvironmentalStats,
   VirtualTree,
 } from '../services/realWorldImpactService';
+import { ReferralImpactBridge, SharedImpactStats } from '../services/referralImpactBridge';
 
 const { width, height } = Dimensions.get('window');
 
 // Color constants
 const COLORS = {
-  primary: '#007AFF',
+  primary: '#0D7C66',
   success: '#34C759',
-  warning: '#FF9500',
+  warning: '#E8863A',
   danger: '#FF3B30',
-  purple: '#5856D6',
-  pink: '#FF2D55',
-  teal: '#5AC8FA',
+  purple: '#14A38B',
+  pink: '#E8863A',
+  teal: '#14A38B',
   background: '#F2F2F7',
   card: '#FFFFFF',
   text: '#1C1C1E',
@@ -123,9 +124,9 @@ const AnimatedTree: React.FC<AnimatedTreeProps> = ({ tree, index, onPress }) => 
 const getRarityColor = (rarity: string): string => {
   const colors: Record<string, string> = {
     uncommon: '#34C759',
-    rare: '#5856D6',
-    epic: '#FF9500',
-    legendary: '#FF2D55',
+    rare: '#14A38B',
+    epic: '#E8863A',
+    legendary: '#E8863A',
   };
   return colors[rarity] || COLORS.textSecondary;
 };
@@ -190,7 +191,7 @@ const StatCard: React.FC<StatCardProps> = ({
     >
       <Animated.View style={[styles.statCard, { transform: [{ scale: scaleAnim }] }]}>
         {gradient ? (
-          <LinearGradient colors={gradient} style={styles.statCardGradient}>
+          <LinearGradient colors={gradient as [string, string, ...string[]]} style={styles.statCardGradient}>
             {content}
           </LinearGradient>
         ) : (
@@ -459,17 +460,20 @@ export const ImpactDashboard: React.FC<ImpactDashboardProps> = ({ onDonate, onSh
   const [selectedPartner, setSelectedPartner] = useState('one_tree_planted');
   const [refreshing, setRefreshing] = useState(false);
   const [showForest, setShowForest] = useState(false);
+  const [referralImpact, setReferralImpact] = useState<SharedImpactStats | null>(null);
 
   const loadData = useCallback(async () => {
     try {
-      const [statsData, treesData, coinsData] = await Promise.all([
+      const [statsData, treesData, coinsData, referralData] = await Promise.all([
         RealWorldImpactService.getStats(),
         RealWorldImpactService.getVirtualTrees(),
         RealWorldImpactService.getCoins(),
+        ReferralImpactBridge.getSharedImpact(),
       ]);
       setStats(statsData);
       setTrees(treesData);
       setCoins(coinsData);
+      setReferralImpact(referralData);
     } catch (error) {
       console.error('Failed to load impact data:', error);
     }
@@ -656,6 +660,33 @@ export const ImpactDashboard: React.FC<ImpactDashboardProps> = ({ onDonate, onSh
           />
         ))}
       </View>
+
+      {/* Referral Impact Section */}
+      {referralImpact && referralImpact.totalReferrals > 0 && (
+        <View style={styles.referralImpactSection}>
+          <Text style={styles.sectionTitle}>Referral Impact</Text>
+          <View style={styles.referralImpactCard}>
+            <View style={styles.referralImpactRow}>
+              <View style={styles.referralImpactStat}>
+                <Text style={styles.referralImpactValue}>{referralImpact.friendsJoined}</Text>
+                <Text style={styles.referralImpactLabel}>Friends Joined</Text>
+              </View>
+              <View style={styles.referralImpactStat}>
+                <Text style={styles.referralImpactValue}>{referralImpact.friendshipTreesPlanted}</Text>
+                <Text style={styles.referralImpactLabel}>Friendship Trees</Text>
+              </View>
+              <View style={styles.referralImpactStat}>
+                <Text style={styles.referralImpactValue}>{referralImpact.referralCoinsEarned}</Text>
+                <Text style={styles.referralImpactLabel}>Coins Earned</Text>
+              </View>
+            </View>
+            <TouchableOpacity style={styles.inviteCTAButton} onPress={onShare}>
+              <Text style={styles.inviteCTAEmoji}>🌱</Text>
+              <Text style={styles.inviteCTAText}>Invite Friends to Plant More</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       {/* Donate Button */}
       <TouchableOpacity style={styles.donateButton} onPress={onDonate}>
@@ -1158,6 +1189,54 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginTop: 6,
     textAlign: 'right',
+  },
+
+  // Referral Impact
+  referralImpactSection: {
+    paddingHorizontal: 20,
+    marginBottom: 16,
+  },
+  referralImpactCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E8F5E9',
+  },
+  referralImpactRow: {
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  referralImpactStat: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  referralImpactValue: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  referralImpactLabel: {
+    fontSize: 10,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  inviteCTAButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E8F5E9',
+    paddingVertical: 10,
+    borderRadius: 12,
+    gap: 8,
+  },
+  inviteCTAEmoji: {
+    fontSize: 16,
+  },
+  inviteCTAText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
   },
 
   // Donate Button

@@ -393,7 +393,7 @@ export const SIRI_SHORTCUTS: Omit<SiriShortcut, 'isConfigured' | 'lastUsed' | 'u
     command: 'start_focus',
     phrase: 'Start Focus',
     iconName: 'timer',
-    iconColor: '#8B5CF6',
+    iconColor: '#E8863A',
   },
   {
     id: 'siri_quick_focus',
@@ -421,7 +421,7 @@ export const SIRI_SHORTCUTS: Omit<SiriShortcut, 'isConfigured' | 'lastUsed' | 'u
     command: 'take_break',
     phrase: 'Take a Break',
     iconName: 'cup',
-    iconColor: '#EC4899',
+    iconColor: '#0D7C66',
   },
 ];
 

@@ -17,7 +17,7 @@ export { ScreenErrorBoundary, withErrorBoundary } from './ScreenErrorBoundary';
 export { SkeletonLoader, SkeletonCard, SkeletonStats } from './SkeletonLoader';
 export {
   LoadingState,
-  Skeleton,
+  Skeleton as LoadingSkeleton,
   ScreenLoader,
   SkeletonScreen,
   SkeletonCard as SkeletonCardLoading,
@@ -353,7 +353,7 @@ export type { OraclePersonality, OracleConfig, FocusPrediction } from './FocusOr
 
 // Immersive Focus Scenes
 export {
-  AnimatedBackground,
+  AnimatedBackground as SceneAnimatedBackground,
   SceneSelector,
   ScenePreviewWidget,
   FocusSceneView,
@@ -365,7 +365,7 @@ export type { SceneId, TimeOfDay, WeatherEffect, SceneConfig, ParticleConfig } f
 export {
   StreakDisplay,
   ShareableStreakCard,
-  MilestoneCelebration,
+  MilestoneCelebration as StreakMilestoneCelebration,
   StreakFreezeShop,
   StreakWidget,
   shareStreak,

@@ -63,7 +63,7 @@ const FOCUS_GOALS: OnboardingOption[] = [
     icon: 'rocket',
     label: 'Boost Productivity',
     description: 'Get more done in less time',
-    gradient: ['#6366F1', '#8B5CF6'],
+    gradient: ['#6366F1', '#E8863A'],
   },
   {
     id: 'learning',
@@ -101,7 +101,7 @@ const CHALLENGES: OnboardingOption[] = [
     icon: 'time',
     label: 'Procrastination',
     description: 'Starting is the hardest part',
-    gradient: ['#8B5CF6', '#A78BFA'],
+    gradient: ['#E8863A', '#F0A868'],
   },
   {
     id: 'burnout',
@@ -132,7 +132,7 @@ const WORK_STYLES: OnboardingOption[] = [
     icon: 'trending-up',
     label: 'Marathoner',
     description: 'Long steady sessions',
-    gradient: ['#6366F1', '#8B5CF6'],
+    gradient: ['#6366F1', '#E8863A'],
   },
   {
     id: 'pomodoro',
@@ -375,7 +375,7 @@ const WelcomeStep: React.FC<{ onNext: () => void }> = ({ onNext }) => {
       {/* Logo */}
       <Animated.View style={[styles.logoContainer, { transform: [{ scale: logoScale }] }]}>
         <LinearGradient
-          colors={['#6366F1', '#8B5CF6', '#A855F7']}
+          colors={['#6366F1', '#E8863A', '#F0A868']}
           style={styles.logoBg}
         >
           <PulsingRing size={80} color="#fff" delay={0} />
@@ -406,7 +406,7 @@ const WelcomeStep: React.FC<{ onNext: () => void }> = ({ onNext }) => {
               colors={['rgba(99, 102, 241, 0.2)', 'rgba(139, 92, 246, 0.2)']}
               style={styles.featureIcon}
             >
-              <Ionicons name={feature.icon as any} size={24} color="#8B5CF6" />
+              <Ionicons name={feature.icon as any} size={24} color="#E8863A" />
             </LinearGradient>
             <Text style={styles.featureLabel}>{feature.label}</Text>
           </View>
@@ -422,7 +422,7 @@ const WelcomeStep: React.FC<{ onNext: () => void }> = ({ onNext }) => {
           }}
         >
           <LinearGradient
-            colors={['#6366F1', '#8B5CF6']}
+            colors={['#6366F1', '#E8863A']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.ctaButton}
@@ -450,7 +450,7 @@ const NameInputStep: React.FC<{
   return (
     <View style={styles.stepContainer}>
       <View style={styles.iconHeader}>
-        <LinearGradient colors={['#6366F1', '#8B5CF6']} style={styles.stepIcon}>
+        <LinearGradient colors={['#6366F1', '#E8863A']} style={styles.stepIcon}>
           <Ionicons name="person" size={32} color="#fff" />
         </LinearGradient>
       </View>
@@ -478,7 +478,7 @@ const NameInputStep: React.FC<{
         disabled={!value}
       >
         <LinearGradient
-          colors={value ? ['#6366F1', '#8B5CF6'] : ['#374151', '#4B5563']}
+          colors={value ? ['#6366F1', '#E8863A'] : ['#374151', '#4B5563']}
           style={styles.nextButtonGradient}
         >
           <Text style={styles.nextButtonText}>Continue</Text>
@@ -505,7 +505,7 @@ const SelectionStep: React.FC<{
 
       {aiInsight && (
         <View style={styles.aiInsightBanner}>
-          <Ionicons name="sparkles" size={16} color="#8B5CF6" />
+          <Ionicons name="sparkles" size={16} color="#E8863A" />
           <Text style={styles.aiInsightText}>{aiInsight}</Text>
         </View>
       )}
@@ -555,7 +555,7 @@ const SelectionStep: React.FC<{
         disabled={!selected}
       >
         <LinearGradient
-          colors={selected ? ['#6366F1', '#8B5CF6'] : ['#374151', '#4B5563']}
+          colors={selected ? ['#6366F1', '#E8863A'] : ['#374151', '#4B5563']}
           style={styles.nextButtonGradient}
         >
           <Text style={styles.nextButtonText}>Continue</Text>
@@ -587,7 +587,7 @@ const DurationSliderStep: React.FC<{
 
       {aiInsight && (
         <View style={styles.aiInsightBanner}>
-          <Ionicons name="sparkles" size={16} color="#8B5CF6" />
+          <Ionicons name="sparkles" size={16} color="#E8863A" />
           <Text style={styles.aiInsightText}>{aiInsight}</Text>
         </View>
       )}
@@ -611,7 +611,7 @@ const DurationSliderStep: React.FC<{
             }}
           >
             <LinearGradient
-              colors={value === dur ? ['#6366F1', '#8B5CF6'] : ['transparent', 'transparent']}
+              colors={value === dur ? ['#6366F1', '#E8863A'] : ['transparent', 'transparent']}
               style={styles.durationOptionGradient}
             >
               <Text style={[
@@ -626,7 +626,7 @@ const DurationSliderStep: React.FC<{
       </View>
 
       <TouchableOpacity style={styles.nextButton} onPress={onNext}>
-        <LinearGradient colors={['#6366F1', '#8B5CF6']} style={styles.nextButtonGradient}>
+        <LinearGradient colors={['#6366F1', '#E8863A']} style={styles.nextButtonGradient}>
           <Text style={styles.nextButtonText}>Continue</Text>
           <Ionicons name="arrow-forward" size={20} color="#fff" />
         </LinearGradient>
@@ -654,7 +654,7 @@ const ScheduleStep: React.FC<{
 
       {aiInsight && (
         <View style={styles.aiInsightBanner}>
-          <Ionicons name="sparkles" size={16} color="#8B5CF6" />
+          <Ionicons name="sparkles" size={16} color="#E8863A" />
           <Text style={styles.aiInsightText}>{aiInsight}</Text>
         </View>
       )}
@@ -675,7 +675,7 @@ const ScheduleStep: React.FC<{
             <Ionicons
               name={hour.icon as any}
               size={24}
-              color={selected.includes(hour.id) ? '#8B5CF6' : 'rgba(255,255,255,0.5)'}
+              color={selected.includes(hour.id) ? '#E8863A' : 'rgba(255,255,255,0.5)'}
             />
             <View style={styles.scheduleInfo}>
               <Text style={[
@@ -704,7 +704,7 @@ const ScheduleStep: React.FC<{
         disabled={selected.length === 0}
       >
         <LinearGradient
-          colors={selected.length > 0 ? ['#6366F1', '#8B5CF6'] : ['#374151', '#4B5563']}
+          colors={selected.length > 0 ? ['#6366F1', '#E8863A'] : ['#374151', '#4B5563']}
           style={styles.nextButtonGradient}
         >
           <Text style={styles.nextButtonText}>Continue</Text>
@@ -734,7 +734,7 @@ const WeeklyGoalStep: React.FC<{
   return (
     <View style={styles.stepContainer}>
       <View style={styles.iconHeader}>
-        <LinearGradient colors={['#8B5CF6', '#A855F7']} style={styles.stepIcon}>
+        <LinearGradient colors={['#E8863A', '#F0A868']} style={styles.stepIcon}>
           <Ionicons name="flag" size={32} color="#fff" />
         </LinearGradient>
       </View>
@@ -744,7 +744,7 @@ const WeeklyGoalStep: React.FC<{
 
       {aiInsight && (
         <View style={styles.aiInsightBanner}>
-          <Ionicons name="sparkles" size={16} color="#8B5CF6" />
+          <Ionicons name="sparkles" size={16} color="#E8863A" />
           <Text style={styles.aiInsightText}>{aiInsight}</Text>
         </View>
       )}
@@ -779,7 +779,7 @@ const WeeklyGoalStep: React.FC<{
       </View>
 
       <TouchableOpacity style={styles.nextButton} onPress={onNext}>
-        <LinearGradient colors={['#6366F1', '#8B5CF6']} style={styles.nextButtonGradient}>
+        <LinearGradient colors={['#6366F1', '#E8863A']} style={styles.nextButtonGradient}>
           <Text style={styles.nextButtonText}>Continue</Text>
           <Ionicons name="arrow-forward" size={20} color="#fff" />
         </LinearGradient>
@@ -845,7 +845,7 @@ const PersonalizationStep: React.FC<{
     <View style={styles.personalizationContainer}>
       <View style={styles.dnaAnimation}>
         <LinearGradient
-          colors={['#6366F1', '#8B5CF6', '#A855F7']}
+          colors={['#6366F1', '#E8863A', '#F0A868']}
           style={styles.dnaOrb}
         >
           <PulsingRing size={100} color="#fff" delay={0} />
@@ -958,7 +958,7 @@ const CompleteStep: React.FC<{
       {/* Celebration animation */}
       <Animated.View style={[styles.celebration, { transform: [{ scale: celebrationScale }] }]}>
         <LinearGradient
-          colors={['#6366F1', '#8B5CF6', '#A855F7']}
+          colors={['#6366F1', '#E8863A', '#F0A868']}
           style={styles.celebrationGradient}
         >
           <Ionicons name="checkmark-circle" size={64} color="#fff" />
@@ -982,7 +982,7 @@ const CompleteStep: React.FC<{
 
         <View style={styles.summaryStats}>
           <View style={styles.summaryStat}>
-            <Ionicons name="timer" size={24} color="#8B5CF6" />
+            <Ionicons name="timer" size={24} color="#E8863A" />
             <Text style={styles.summaryValue}>{profile.preferredDuration}min</Text>
             <Text style={styles.summaryLabel}>Sessions</Text>
           </View>
@@ -1007,7 +1007,7 @@ const CompleteStep: React.FC<{
         }}
       >
         <LinearGradient
-          colors={['#6366F1', '#8B5CF6']}
+          colors={['#6366F1', '#E8863A']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.finishButton}
@@ -1232,7 +1232,7 @@ export const OnboardingProgress: React.FC<{
       >
         <View style={styles.widgetHeader}>
           <View style={styles.widgetIcon}>
-            <Ionicons name="rocket" size={20} color="#8B5CF6" />
+            <Ionicons name="rocket" size={20} color="#E8863A" />
           </View>
           <View style={styles.widgetInfo}>
             <Text style={styles.widgetTitle}>
@@ -1284,7 +1284,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.2)',
   },
   progressDotActive: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
     width: 24,
   },
   progressDotCompleted: {
@@ -1417,7 +1417,7 @@ const styles = StyleSheet.create({
   },
   aiInsightText: {
     fontSize: 14,
-    color: '#A78BFA',
+    color: '#F0A868',
     flex: 1,
   },
 
@@ -1531,7 +1531,7 @@ const styles = StyleSheet.create({
   },
   scheduleOptionSelected: {
     backgroundColor: 'rgba(139, 92, 246, 0.15)',
-    borderColor: '#8B5CF6',
+    borderColor: '#E8863A',
   },
   scheduleInfo: {
     flex: 1,
@@ -1559,8 +1559,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scheduleCheckSelected: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
+    borderColor: '#E8863A',
   },
 
   // Weekly goal
@@ -1579,7 +1579,7 @@ const styles = StyleSheet.create({
   },
   weeklyGoalDescription: {
     fontSize: 14,
-    color: '#8B5CF6',
+    color: '#E8863A',
     marginTop: 8,
   },
   weeklyGoalOptions: {
@@ -1598,8 +1598,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   weeklyGoalOptionSelected: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
+    borderColor: '#E8863A',
   },
   weeklyGoalOptionText: {
     fontSize: 14,
@@ -1678,13 +1678,13 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
     borderRadius: 4,
   },
   progressText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#8B5CF6',
+    color: '#E8863A',
     width: 48,
   },
   currentTask: {
@@ -1833,7 +1833,7 @@ const styles = StyleSheet.create({
   widgetPercent: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   widgetProgress: {
     height: 6,
@@ -1843,7 +1843,7 @@ const styles = StyleSheet.create({
   },
   widgetProgressFill: {
     height: '100%',
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
     borderRadius: 3,
   },
 });

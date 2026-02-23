@@ -126,7 +126,7 @@ export const LOCATION_TYPE_CONFIG: Record<LocationType, {
   library: {
     name: 'Library',
     icon: '📚',
-    color: '#8B5CF6',
+    color: '#E8863A',
     defaultRadius: 75,
     defaultDuration: 45,
     defaultMode: 'deep',
@@ -142,7 +142,7 @@ export const LOCATION_TYPE_CONFIG: Record<LocationType, {
   coworking: {
     name: 'Coworking',
     icon: '💼',
-    color: '#EC4899',
+    color: '#0D7C66',
     defaultRadius: 100,
     defaultDuration: 45,
     defaultMode: 'deep',

@@ -5,7 +5,7 @@
  * Features pose guidance, breathing cues, and smooth transitions
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import {
   Dimensions,
   Platform,
   ScrollView,
-  Image,
+  FlatList,
 } from 'react-native';
 import { COLORS, SPACING, RADIUS, BRAND } from '../constants/theme';
 import { haptics } from '../services/sound';
@@ -1961,6 +1961,51 @@ const YOGA_SEQUENCES: YogaSequence[] = [
   },
 ];
 
+// Hoisted outside component — zero re-allocation
+const YOGA_CATEGORIES: { id: YogaSequence['category'] | 'all'; label: string; icon: string }[] = [
+  { id: 'all', label: 'All', icon: '✨' },
+  { id: 'morning', label: 'Morning', icon: '🌅' },
+  { id: 'desk', label: 'Desk', icon: '💼' },
+  { id: 'focus', label: 'Focus', icon: '🎯' },
+  { id: 'energy', label: 'Energy', icon: '⚡' },
+  { id: 'evening', label: 'Evening', icon: '🌙' },
+];
+
+const YOGA_CARD_HEIGHT = 102;
+
+// Memoized card — prevents full list re-render on unrelated state changes
+const SequenceCard = memo(function SequenceCard({
+  sequence,
+  onPress,
+}: {
+  sequence: YogaSequence;
+  onPress: (s: YogaSequence) => void;
+}) {
+  return (
+    <TouchableOpacity
+      style={styles.sequenceCard}
+      onPress={() => onPress(sequence)}
+      activeOpacity={0.8}
+    >
+      <View style={styles.cardIcon}>
+        <Text style={styles.cardIconText}>{sequence.icon}</Text>
+      </View>
+      <View style={styles.cardContent}>
+        <Text style={styles.cardTitle}>{sequence.name}</Text>
+        <Text style={styles.cardDescription}>{sequence.description}</Text>
+        <View style={styles.cardMeta}>
+          <Text style={styles.cardDuration}>{sequence.duration} min</Text>
+          <Text style={styles.cardPoses}>{sequence.poses.length} poses</Text>
+          <View style={styles.difficultyBadge}>
+            <Text style={styles.difficultyText}>{sequence.difficulty}</Text>
+          </View>
+        </View>
+      </View>
+      <Text style={styles.cardArrow}>›</Text>
+    </TouchableOpacity>
+  );
+});
+
 interface YogaFlowProps {
   sequence?: YogaSequence;
   onComplete?: () => void;
@@ -1987,6 +2032,7 @@ export function YogaFlow({
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
+  const glowAnim = useRef(new Animated.Value(0)).current;
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -2003,15 +2049,25 @@ export function YogaFlow({
     setPoseTimeRemaining(selectedSequence.poses[0].duration);
     setTotalTimeRemaining(getTotalDuration(selectedSequence));
     haptics.medium();
-  }, [selectedSequence]);
+
+    // Start background glow animation
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, { toValue: 1, duration: 3000, useNativeDriver: true }),
+        Animated.timing(glowAnim, { toValue: 0, duration: 3000, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [selectedSequence, glowAnim]);
 
   const stopSession = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     setIsPlaying(false);
     setCurrentPoseIndex(0);
     setPoseTimeRemaining(0);
+    glowAnim.stopAnimation();
+    glowAnim.setValue(0);
     onCancel?.();
-  }, [onCancel]);
+  }, [onCancel, glowAnim]);
 
   // Progress animation when pose changes
   useEffect(() => {
@@ -2090,18 +2146,28 @@ export function YogaFlow({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const categories: { id: YogaSequence['category'] | 'all'; label: string; icon: string }[] = [
-    { id: 'all', label: 'All', icon: '✨' },
-    { id: 'morning', label: 'Morning', icon: '🌅' },
-    { id: 'desk', label: 'Desk', icon: '💼' },
-    { id: 'focus', label: 'Focus', icon: '🎯' },
-    { id: 'energy', label: 'Energy', icon: '⚡' },
-    { id: 'evening', label: 'Evening', icon: '🌙' },
-  ];
+  const filteredSequences = useMemo(
+    () => selectedCategory === 'all'
+      ? YOGA_SEQUENCES
+      : YOGA_SEQUENCES.filter(s => s.category === selectedCategory),
+    [selectedCategory]
+  );
 
-  const filteredSequences = selectedCategory === 'all'
-    ? YOGA_SEQUENCES
-    : YOGA_SEQUENCES.filter(s => s.category === selectedCategory);
+  const handleSelectSequence = useCallback((s: YogaSequence) => {
+    setSelectedSequence(s);
+  }, []);
+
+  const renderSequenceCard = useCallback(({ item }: { item: YogaSequence }) => (
+    <SequenceCard sequence={item} onPress={handleSelectSequence} />
+  ), [handleSelectSequence]);
+
+  const seqKeyExtractor = useCallback((item: YogaSequence) => item.id, []);
+
+  const getSeqItemLayout = useCallback((_: any, index: number) => ({
+    length: YOGA_CARD_HEIGHT,
+    offset: YOGA_CARD_HEIGHT * index,
+    index,
+  }), []);
 
   // Active session view
   if (isPlaying && selectedSequence && currentPose) {
@@ -2112,13 +2178,16 @@ export function YogaFlow({
 
     return (
       <View style={styles.sessionContainer}>
-        {/* Header */}
+        {/* Dark immersive background glow */}
+        <Animated.View style={[styles.backgroundGlow, { opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.6] }) }]} />
+
+        {/* Timer header */}
         <View style={styles.sessionHeader}>
           <Text style={styles.sequenceName}>{selectedSequence.name}</Text>
           <Text style={styles.timerText}>{formatTime(totalTimeRemaining)}</Text>
         </View>
 
-        {/* Pose display */}
+        {/* Pose display - same orb pattern as MeditationSession */}
         <Animated.View
           style={[
             styles.poseContainer,
@@ -2128,7 +2197,9 @@ export function YogaFlow({
             },
           ]}
         >
-          <Text style={styles.poseEmoji}>{currentPose.emoji}</Text>
+          <View style={styles.poseOrb}>
+            <Text style={styles.poseEmoji}>{currentPose.emoji}</Text>
+          </View>
           <Text style={styles.poseName}>{currentPose.name}</Text>
           <Text style={styles.poseSanskrit}>{currentPose.sanskritName}</Text>
           {currentPose.side && (
@@ -2140,17 +2211,15 @@ export function YogaFlow({
           )}
         </Animated.View>
 
-        {/* Instruction */}
+        {/* Instruction - same as MeditationSession instructionContainer */}
         <Animated.View style={[styles.instructionBox, { opacity: fadeAnim }]}>
           <Text style={styles.instructionText}>{currentPose.instruction}</Text>
           {currentPose.breathCue && (
-            <View style={styles.breathCueContainer}>
-              <Text style={styles.breathCueText}>
-                {currentPose.breathCue === 'inhale' && '⬆ Inhale'}
-                {currentPose.breathCue === 'exhale' && '⬇ Exhale'}
-                {currentPose.breathCue === 'hold' && '⏸ Hold'}
-              </Text>
-            </View>
+            <Text style={styles.breathCueText}>
+              {currentPose.breathCue === 'inhale' && '⬆ Breathe In'}
+              {currentPose.breathCue === 'exhale' && '⬇ Breathe Out'}
+              {currentPose.breathCue === 'hold' && '⏸ Hold'}
+            </Text>
           )}
         </Animated.View>
 
@@ -2160,11 +2229,8 @@ export function YogaFlow({
         </View>
         <Text style={styles.poseTimeText}>{poseTimeRemaining}s</Text>
 
-        {/* Sequence progress */}
+        {/* Sequence progress dots */}
         <View style={styles.sequenceProgress}>
-          <Text style={styles.progressLabel}>
-            Pose {currentPoseIndex + 1} of {selectedSequence.poses.length}
-          </Text>
           <View style={styles.progressDots}>
             {selectedSequence.poses.slice(0, 15).map((_, i) => (
               <View
@@ -2206,7 +2272,7 @@ export function YogaFlow({
           style={styles.categoryScroll}
           contentContainerStyle={styles.categoryRow}
         >
-          {categories.map(cat => (
+          {YOGA_CATEGORIES.map(cat => (
             <TouchableOpacity
               key={cat.id}
               style={[
@@ -2228,37 +2294,20 @@ export function YogaFlow({
           ))}
         </ScrollView>
 
-        {/* Sequence cards */}
-        <ScrollView
+        {/* Sequence cards — FlatList for virtualized smooth scroll */}
+        <FlatList
+          data={filteredSequences}
+          renderItem={renderSequenceCard}
+          keyExtractor={seqKeyExtractor}
+          getItemLayout={getSeqItemLayout}
           style={styles.libraryScroll}
           contentContainerStyle={styles.libraryContent}
           showsVerticalScrollIndicator={false}
-        >
-          {filteredSequences.map(sequence => (
-            <TouchableOpacity
-              key={sequence.id}
-              style={styles.sequenceCard}
-              onPress={() => setSelectedSequence(sequence)}
-              activeOpacity={0.8}
-            >
-              <View style={styles.cardIcon}>
-                <Text style={styles.cardIconText}>{sequence.icon}</Text>
-              </View>
-              <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>{sequence.name}</Text>
-                <Text style={styles.cardDescription}>{sequence.description}</Text>
-                <View style={styles.cardMeta}>
-                  <Text style={styles.cardDuration}>{sequence.duration} min</Text>
-                  <Text style={styles.cardPoses}>{sequence.poses.length} poses</Text>
-                  <View style={styles.difficultyBadge}>
-                    <Text style={styles.difficultyText}>{sequence.difficulty}</Text>
-                  </View>
-                </View>
-              </View>
-              <Text style={styles.cardArrow}>›</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+          removeClippedSubviews={Platform.OS !== 'web'}
+          windowSize={7}
+          maxToRenderPerBatch={8}
+          initialNumToRender={8}
+        />
       </View>
     );
   }
@@ -2266,7 +2315,11 @@ export function YogaFlow({
   // Selected sequence preview
   if (selectedSequence && !isPlaying) {
     return (
-      <View style={styles.previewContainer}>
+      <ScrollView
+        style={styles.previewScroll}
+        contentContainerStyle={styles.previewContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => setSelectedSequence(null)}
@@ -2324,7 +2377,7 @@ export function YogaFlow({
         <Text style={styles.tipText}>
           Find a clear space and comfortable clothing
         </Text>
-      </View>
+      </ScrollView>
     );
   }
 
@@ -2469,11 +2522,14 @@ const styles = StyleSheet.create({
   },
 
   // Preview
-  previewContainer: {
+  previewScroll: {
     flex: 1,
     backgroundColor: COLORS.bg,
+  },
+  previewContainer: {
     alignItems: 'center',
     padding: SPACING.lg,
+    paddingBottom: SPACING.xl * 2,
   },
   backButton: {
     alignSelf: 'flex-start',
@@ -2580,112 +2636,122 @@ const styles = StyleSheet.create({
   // Session
   sessionContainer: {
     flex: 1,
-    backgroundColor: COLORS.bg,
+    backgroundColor: '#0A0A1A',
     alignItems: 'center',
+    justifyContent: 'center',
     padding: SPACING.lg,
   },
+  backgroundGlow: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: BRAND.pink,
+  },
   sessionHeader: {
+    position: 'absolute',
+    top: 60,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    marginBottom: SPACING.xl,
+    paddingHorizontal: SPACING.lg,
   },
   sequenceName: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
-    color: COLORS.textPrimary,
+    color: 'rgba(255,255,255,0.9)',
   },
   timerText: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '300',
-    color: COLORS.textSecondary,
+    color: 'rgba(255,255,255,0.9)',
     fontVariant: ['tabular-nums'],
   },
   poseContainer: {
     alignItems: 'center',
-    marginBottom: SPACING.xl,
+    marginBottom: SPACING.xl * 2,
+  },
+  poseOrb: {
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SPACING.lg,
   },
   poseEmoji: {
-    fontSize: 80,
-    marginBottom: SPACING.md,
+    fontSize: 64,
   },
   poseName: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   poseSanskrit: {
-    fontSize: 16,
-    color: BRAND.pink,
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.6)',
     fontStyle: 'italic',
     marginTop: 4,
   },
   sideBadge: {
-    backgroundColor: BRAND.pinkSubtle,
+    backgroundColor: 'rgba(255,255,255,0.15)',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderRadius: RADIUS.full,
     marginTop: SPACING.sm,
   },
   sideText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
-    color: BRAND.pink,
+    color: 'rgba(255,255,255,0.9)',
   },
   instructionBox: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    marginBottom: SPACING.lg,
-    width: '100%',
     alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
+    marginBottom: SPACING.lg,
   },
   instructionText: {
-    fontSize: 16,
-    color: COLORS.textPrimary,
+    fontSize: 18,
+    fontWeight: '400',
+    color: '#FFFFFF',
     textAlign: 'center',
-    lineHeight: 24,
-  },
-  breathCueContainer: {
-    marginTop: SPACING.md,
-    backgroundColor: BRAND.blueSubtle,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.full,
+    lineHeight: 28,
   },
   breathCueText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: BRAND.blue,
+    marginTop: SPACING.md,
   },
   poseProgressContainer: {
-    width: '100%',
-    height: 6,
-    backgroundColor: COLORS.subtle,
-    borderRadius: 3,
+    width: '80%',
+    height: 4,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 2,
     overflow: 'hidden',
     marginBottom: SPACING.xs,
   },
   poseProgressFill: {
     height: '100%',
-    backgroundColor: BRAND.pink,
-    borderRadius: 3,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 2,
   },
   poseTimeText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.6)',
     marginBottom: SPACING.lg,
     fontVariant: ['tabular-nums'],
   },
   sequenceProgress: {
+    position: 'absolute',
+    bottom: 90,
     alignItems: 'center',
-    marginBottom: SPACING.xl,
   },
   progressLabel: {
     fontSize: 12,
-    color: COLORS.textTertiary,
+    color: 'rgba(255,255,255,0.5)',
     marginBottom: SPACING.sm,
   },
   progressDots: {
@@ -2699,29 +2765,31 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.subtle,
+    backgroundColor: 'rgba(255,255,255,0.2)',
   },
   progressDotComplete: {
     backgroundColor: BRAND.pink,
   },
   progressDotActive: {
-    backgroundColor: BRAND.pink,
+    backgroundColor: '#FFFFFF',
     width: 8,
     height: 8,
     borderRadius: 4,
   },
   moreDots: {
     fontSize: 10,
-    color: COLORS.textTertiary,
+    color: 'rgba(255,255,255,0.5)',
     marginLeft: 4,
   },
   stopButton: {
+    position: 'absolute',
+    bottom: 40,
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.lg,
   },
   stopButtonText: {
     fontSize: 16,
-    color: COLORS.textSecondary,
+    color: 'rgba(255,255,255,0.6)',
   },
 });
 

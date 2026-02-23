@@ -343,7 +343,7 @@ export function WeeklyReport({ data }: { data: WeeklyReportData }) {
           value={`${data.avgSessionLength}m`}
           label="Avg Length"
           icon="📊"
-          color="#8B5CF6"
+          color="#E8863A"
           delay={200}
         />
         <StatCard

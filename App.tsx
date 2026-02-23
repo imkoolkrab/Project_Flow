@@ -10,6 +10,8 @@ import { activationEngine } from './src/services/activationEngine';
 import { productAnalytics } from './src/services/productAnalytics';
 import { challengesAndStreaks } from './src/services/challengesAndStreaks';
 import { contextualNotifications } from './src/services/contextualNotifications';
+import { AuthScreen as AuthScreenComponent } from './src/screens/AuthScreen';
+import { UserManagementService } from './src/services/userManagementService';
 
 import React, { useState, useCallback, useEffect, Component, ErrorInfo, ReactNode } from 'react';
 import {
@@ -22,12 +24,28 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { setupStorageQueueListeners } from './src/hooks/useBatchedStore';
+import { ThemeProvider, useThemeColors } from './src/contexts/ThemeContext';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
+import {
+  Montserrat_300Light,
+  Montserrat_700Bold,
+} from '@expo-google-fonts/montserrat';
+import * as SplashScreen from 'expo-splash-screen';
+
+SplashScreen.preventAutoHideAsync();
 
 // Error Boundary to catch runtime errors
 interface ErrorBoundaryState {
@@ -82,7 +100,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
             )}
             <TouchableOpacity
               onPress={() => this.setState({ hasError: false, error: null, errorInfo: null })}
-              style={{ backgroundColor: '#007AFF', padding: 16, borderRadius: 12, marginTop: 24, alignItems: 'center' }}
+              style={{ backgroundColor: '#0D7C66', padding: 16, borderRadius: 16, marginTop: 24, alignItems: 'center' }}
             >
               <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '600' }}>Try Again</Text>
             </TouchableOpacity>
@@ -96,6 +114,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
 }
 
 // Import screens - use web-compatible versions on web platform
+// AuthScreen is directly imported (web-safe — no native-only deps)
+const AuthScreen = AuthScreenComponent;
+
 let HomeScreen: React.ComponentType<any>;
 let FocusScreen: React.ComponentType<any>;
 let CompleteScreen: React.ComponentType<any>;
@@ -103,9 +124,11 @@ let StatsScreen: React.ComponentType<any>;
 let SettingsScreen: React.ComponentType<any>;
 let AchievementsScreen: React.ComponentType<any>;
 let InsightsScreen: React.ComponentType<any>;
+let SessionHistoryScreen: React.ComponentType<any>;
 let OnboardingScreen: React.ComponentType<any>;
 let ImpactScreen: React.ComponentType<any>;
 let SocialScreen: React.ComponentType<any>;
+let AdminDashboardScreen: React.ComponentType<any>;
 
 // Load each screen with platform-specific fallback
 const loadScreen = (
@@ -184,11 +207,17 @@ try {
     () => require('./src/screens/InsightsScreen').InsightsScreen,
     () => require('./src/screens/StatsScreen.web').StatsScreen // Fallback to Stats
   );
+  SessionHistoryScreen = loadScreen(
+    'SessionHistoryScreen',
+    () => require('./src/screens/SessionHistoryScreen').SessionHistoryScreen,
+    () => require('./src/screens/StatsScreen.web').StatsScreen // Fallback to Stats
+  );
   OnboardingScreen = loadScreen(
     'OnboardingScreen',
     () => require('./src/screens/OnboardingScreen').OnboardingScreen,
     () => null // Skip onboarding on web for now
   );
+  // AuthScreen is directly imported above — no loadScreen needed
   ImpactScreen = loadScreen(
     'ImpactScreen',
     () => require('./src/screens/ImpactScreen').ImpactScreen,
@@ -199,22 +228,27 @@ try {
     () => require('./src/screens/SocialScreen').SocialScreen,
     () => require('./src/screens/SocialScreen.web').SocialScreen
   );
+  AdminDashboardScreen = loadScreen(
+    'AdminDashboardScreen',
+    () => require('./src/screens/AdminDashboardScreen').AdminDashboardScreen,
+    () => require('./src/screens/AdminDashboardScreen').AdminDashboardScreen
+  );
 } catch (e) {
   console.error('Failed to load screens:', e);
 }
 
-// Theme colors
+// Theme colors — Emerald Teal palette
 const COLORS = {
-  bg: '#F8FAFC',
+  bg: '#F7F8FA',
   card: '#FFFFFF',
-  tint: '#007AFF',
-  textPrimary: '#1E293B',
-  textSecondary: '#64748B',
-  textTertiary: '#94A3B8',
+  tint: '#0D7C66',
+  textPrimary: '#1A1D26',
+  textSecondary: '#5A6170',
+  textTertiary: '#8E95A2',
 };
 
 const BRAND = {
-  blue: '#007AFF',
+  blue: '#0D7C66',
 };
 
 // Types
@@ -237,6 +271,7 @@ interface OnboardingSettings {
 
 const Tab = createBottomTabNavigator();
 const StatsStack = createNativeStackNavigator();
+const SettingsStack = createNativeStackNavigator();
 
 // Fallback screen component
 function FallbackScreen({ name }: { name: string }) {
@@ -263,6 +298,7 @@ function StatsStackScreen() {
   const Stats = StatsScreen || (() => <FallbackScreen name="Stats" />);
   const Achievements = AchievementsScreen || (() => <FallbackScreen name="Achievements" />);
   const Insights = InsightsScreen || (() => <FallbackScreen name="Insights" />);
+  const SessionHistory = SessionHistoryScreen || (() => <FallbackScreen name="Session History" />);
 
   return (
     <StatsStack.Navigator screenOptions={{ headerShown: false }}>
@@ -291,7 +327,44 @@ function StatsStackScreen() {
           headerShadowVisible: false,
         }}
       />
+      <StatsStack.Screen
+        name="SessionHistory"
+        component={SessionHistory}
+        options={{
+          headerShown: true,
+          headerTitle: 'Session History',
+          headerBackTitle: 'Stats',
+          headerTintColor: COLORS.tint,
+          headerStyle: { backgroundColor: COLORS.bg },
+          headerShadowVisible: false,
+        }}
+      />
     </StatsStack.Navigator>
+  );
+}
+
+function SettingsStackScreen({ onSignOut }: { onSignOut: () => void }) {
+  const Settings = SettingsScreen || (() => <FallbackScreen name="Settings" />);
+  const AdminDashboard = AdminDashboardScreen || (() => <FallbackScreen name="Admin Dashboard" />);
+
+  return (
+    <SettingsStack.Navigator screenOptions={{ headerShown: false }}>
+      <SettingsStack.Screen name="SettingsMain">
+        {() => <Settings onSignOut={onSignOut} />}
+      </SettingsStack.Screen>
+      <SettingsStack.Screen
+        name="AdminDashboard"
+        component={AdminDashboard}
+        options={{
+          headerShown: true,
+          headerTitle: 'Admin Dashboard',
+          headerBackTitle: 'Settings',
+          headerTintColor: BRAND.blue,
+          headerStyle: { backgroundColor: COLORS.bg },
+          headerShadowVisible: false,
+        }}
+      />
+    </SettingsStack.Navigator>
   );
 }
 
@@ -319,19 +392,29 @@ function TabBarIcon({ name, focused, color, size }: TabBarIconProps) {
 }
 
 function AppContent() {
+  const { isDark, colors: themeColors } = useThemeColors();
   const [appScreen, setAppScreen] = useState<AppScreen>('tabs');
   const [selectedMode, setSelectedMode] = useState<FocusModeConfig | null>(null);
   const [completedMode, setCompletedMode] = useState<FocusModeConfig | null>(null);
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
+  const [showAuth, setShowAuth] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const checkOnboarding = async () => {
       try {
+        // Run migration from single-user to multi-user (idempotent)
+        await UserManagementService.migrateFromSingleUser();
+
         const hasOnboarded = await AsyncStorage.getItem('hasOnboarded');
+        const currentUser = await AsyncStorage.getItem('flow_currentUser');
+
+        setShowAuth(!currentUser);
         setShowOnboarding(hasOnboarded !== 'true');
       } catch (e) {
-        console.error('AsyncStorage error:', e);
+        console.error('Auth check error:', e);
+        // Safe default: always show auth on error
+        setShowAuth(true);
         setShowOnboarding(false);
       }
     };
@@ -362,6 +445,27 @@ function AppContent() {
 
     initMonetization();
   }, []);
+  const handleAuthCreateAccount = useCallback(async (_name: string, _email: string) => {
+    // New account created — skip onboarding, go straight to app
+    setShowAuth(false);
+    setShowOnboarding(false);
+  }, []);
+
+  const handleAuthLogin = useCallback(async (_name: string) => {
+    // Returning user: mark account and skip onboarding
+    setShowAuth(false);
+    setShowOnboarding(false);
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    try {
+      await UserManagementService.logout();
+      setShowAuth(true);
+    } catch (e) {
+      console.error('Sign out error:', e);
+    }
+  }, []);
+
   const handleOnboardingComplete = useCallback(async (settings: OnboardingSettings) => {
     try {
       await AsyncStorage.setItem('hasOnboarded', 'true');
@@ -419,13 +523,34 @@ function AppContent() {
     );
   }
 
-  // Loading state
-  if (showOnboarding === null) {
+  // Loading state (wait until both auth and onboarding status are known)
+  if (showOnboarding === null || showAuth === null) {
     return (
       <View style={[styles.container, styles.centered]}>
         <StatusBar style="dark" />
         <Text style={styles.loadingText}>Flow</Text>
         <ActivityIndicator size="large" color={BRAND.blue} style={{ marginTop: 16 }} />
+      </View>
+    );
+  }
+
+  // Auth screen - block ALL access until user registers or logs in
+  // Never bypass this gate: if AuthScreen fails to load, keep the user blocked
+  if (showAuth) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="light" />
+        {AuthScreen ? (
+          <AuthScreen
+            onCreateAccount={handleAuthCreateAccount}
+            onLogin={handleAuthLogin}
+          />
+        ) : (
+          <View style={[styles.container, styles.centered]}>
+            <Text style={styles.loadingText}>Flow</Text>
+            <ActivityIndicator size="large" color={BRAND.blue} style={{ marginTop: 16 }} />
+          </View>
+        )}
       </View>
     );
   }
@@ -472,20 +597,29 @@ function AppContent() {
   const Home = HomeScreen || (() => <FallbackScreen name="Home" />);
   const Impact = ImpactScreen || (() => <FallbackScreen name="Impact" />);
   const Social = SocialScreen || (() => <FallbackScreen name="Social" />);
-  const Settings = SettingsScreen || (() => <FallbackScreen name="Settings" />);
 
   return (
-    <NavigationContainer>
-      <StatusBar style="dark" />
+    <NavigationContainer theme={{
+        ...(isDark ? DarkTheme : DefaultTheme),
+        colors: {
+          ...(isDark ? DarkTheme : DefaultTheme).colors,
+          primary: BRAND.blue,
+          background: themeColors.bg,
+          card: themeColors.card,
+          text: themeColors.textPrimary,
+          border: themeColors.divider,
+          notification: BRAND.blue,
+        },
+      }}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
           tabBarStyle: {
             position: 'absolute',
-            backgroundColor: Platform.select({
-              ios: 'rgba(255, 255, 255, 0.95)',
-              default: COLORS.card,
-            }),
+            backgroundColor: isDark
+              ? 'rgba(28, 28, 30, 0.95)'
+              : Platform.select({ ios: 'rgba(255, 255, 255, 0.95)', default: themeColors.card }),
             borderTopWidth: 0,
             elevation: 0,
             height: Platform.select({ ios: 88, default: 70 }),
@@ -493,11 +627,11 @@ function AppContent() {
             paddingTop: 12,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.06,
+            shadowOpacity: isDark ? 0.3 : 0.06,
             shadowRadius: 8,
           },
           tabBarActiveTintColor: BRAND.blue,
-          tabBarInactiveTintColor: COLORS.textTertiary,
+          tabBarInactiveTintColor: themeColors.textTertiary,
           tabBarLabelStyle: {
             fontSize: 10,
             fontWeight: '500',
@@ -548,19 +682,35 @@ function AppContent() {
 
         <Tab.Screen
           name="Settings"
-          component={Settings}
           options={{
             tabBarIcon: ({ focused, color }) => (
               <TabBarIcon name="Settings" focused={focused} color={color} size={26} />
             ),
           }}
-        />
+        >
+          {() => <SettingsStackScreen onSignOut={handleSignOut} />}
+        </Tab.Screen>
       </Tab.Navigator>
     </NavigationContainer>
   );
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Montserrat_300Light,
+    Montserrat_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
   useEffect(() => {
     console.log('Flow App mounted successfully!');
 
@@ -600,9 +750,17 @@ export default function App() {
     return cleanup;
   }, []);
 
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <ErrorBoundary>
-      <AppContent />
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AppContent />
+        </ThemeProvider>
+      </SafeAreaProvider>
     </ErrorBoundary>
   );
 }

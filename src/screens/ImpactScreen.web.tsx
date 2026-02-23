@@ -20,10 +20,10 @@ const COLORS = {
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
+  blue: '#0D7C66',
   green: '#34C759',
-  teal: '#5AC8FA',
-  orange: '#FF9500',
+  teal: '#14A38B',
+  orange: '#E8863A',
 };
 
 export function ImpactScreen() {
@@ -95,7 +95,7 @@ export function ImpactScreen() {
         <Text style={styles.sectionTitle}>How It Works</Text>
         <View style={styles.infoCard}>
           <View style={styles.infoStep}>
-            <View style={[styles.stepIcon, { backgroundColor: '#E5F1FF' }]}>
+            <View style={[styles.stepIcon, { backgroundColor: '#E8F5F1' }]}>
               <Ionicons name="timer" size={24} color={COLORS.blue} />
             </View>
             <View style={styles.stepContent}>

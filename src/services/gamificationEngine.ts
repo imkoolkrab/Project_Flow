@@ -67,6 +67,11 @@ export const XP_REWARDS = {
   morningSession: 10, // Before 9am
   lateNightSession: 5, // After 10pm
   perfectWeek: 300, // 7 days in a row
+  // Mystery Chest rewards
+  openChestBronze: 25,
+  openChestSilver: 75,
+  openChestGold: 200,
+  openChestDiamond: 500,
   completeChallenge: (difficulty: ChallengeDifficulty) => {
     const rewards = { easy: 50, medium: 100, hard: 200, epic: 500 };
     return rewards[difficulty];
@@ -422,6 +427,87 @@ export class GamificationEngine {
         progress: 0,
         target: 30,
         xpReward: 3000,
+        unlocked: false,
+      },
+
+      // ADHD-specific achievements
+      {
+        id: 'micro-focus-5',
+        title: 'Micro Focus',
+        description: 'Complete 5 short sessions (15 min or less)',
+        icon: '⚡',
+        rarity: 'common',
+        progress: 0,
+        target: 5,
+        xpReward: 75,
+        unlocked: false,
+      },
+      {
+        id: 'adhd-streak-3',
+        title: 'Consistent Spark',
+        description: 'Complete 3 ADHD Focus sessions in one day',
+        icon: '🔥',
+        rarity: 'rare',
+        progress: 0,
+        target: 3,
+        xpReward: 200,
+        unlocked: false,
+      },
+      {
+        id: 'break-champion',
+        title: 'Break Champion',
+        description: 'Take all suggested breaks in a session',
+        icon: '🏆',
+        rarity: 'rare',
+        progress: 0,
+        target: 1,
+        xpReward: 150,
+        unlocked: false,
+      },
+      {
+        id: 'adhd-week',
+        title: 'ADHD Week Warrior',
+        description: 'Use ADHD Focus mode every day for a week',
+        icon: '💎',
+        rarity: 'epic',
+        progress: 0,
+        target: 7,
+        xpReward: 500,
+        unlocked: false,
+      },
+
+      // 21-Day Flow Challenge achievements
+      {
+        id: 'challenge-week1',
+        title: 'Challenge Week 1',
+        description: 'Complete the Discovery phase of the 21-Day Challenge',
+        icon: '🏅',
+        rarity: 'rare',
+        progress: 0,
+        target: 7,
+        xpReward: 300,
+        unlocked: false,
+      },
+      {
+        id: 'challenge-week2',
+        title: 'Challenge Week 2',
+        description: 'Complete the Building phase of the 21-Day Challenge',
+        icon: '🏆',
+        rarity: 'epic',
+        progress: 0,
+        target: 14,
+        xpReward: 500,
+        unlocked: false,
+      },
+      {
+        id: 'challenge-master',
+        title: 'Flow Master',
+        description: 'Complete the entire 21-Day Flow Challenge',
+        icon: '👑',
+        rarity: 'legendary',
+        progress: 0,
+        target: 21,
+        xpReward: 1000,
         unlocked: false,
       },
     ];

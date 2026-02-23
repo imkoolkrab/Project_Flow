@@ -324,7 +324,7 @@ function FocusLevelBadge({ profile }: { profile: any }) {
   const levelConfig: Record<string, { color: string; emoji: string; label: string }> = {
     beginner: { color: '#10B981', emoji: '🌱', label: 'Beginner' },
     developing: { color: '#3B82F6', emoji: '🌿', label: 'Developing' },
-    intermediate: { color: '#8B5CF6', emoji: '🌳', label: 'Intermediate' },
+    intermediate: { color: '#E8863A', emoji: '🌳', label: 'Intermediate' },
     advanced: { color: '#F59E0B', emoji: '⚡', label: 'Advanced' },
     expert: { color: '#EF4444', emoji: '👑', label: 'Expert' },
   };
@@ -378,7 +378,7 @@ function ChallengeCard({ challenge }: { challenge: ChallengeRecommendation }) {
     easy: '#10B981',
     medium: '#F59E0B',
     hard: '#EF4444',
-    epic: '#8B5CF6',
+    epic: '#E8863A',
   };
 
   return (

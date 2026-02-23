@@ -172,7 +172,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
               {/* Header */}
               <View style={styles.paywallHeader}>
                 <LinearGradient
-                  colors={['#6366F1', '#8B5CF6']}
+                  colors={['#6366F1', '#E8863A']}
                   style={styles.premiumBadge}
                 >
                   <Ionicons name="diamond" size={32} color="#fff" />
@@ -190,7 +190,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
                 {PREMIUM_FEATURES.slice(0, 4).map((item, index) => (
                   <View key={index} style={styles.featureItem}>
                     <View style={styles.featureIcon}>
-                      <Ionicons name={item.icon as any} size={20} color="#8B5CF6" />
+                      <Ionicons name={item.icon as any} size={20} color="#E8863A" />
                     </View>
                     <View style={styles.featureText}>
                       <Text style={styles.featureTitle}>{item.title}</Text>
@@ -202,7 +202,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
               {/* Pricing options */}
               {pricingLoading ? (
-                <ActivityIndicator color="#8B5CF6" style={{ marginVertical: 24 }} />
+                <ActivityIndicator color="#E8863A" style={{ marginVertical: 24 }} />
               ) : (
                 <View style={styles.pricingOptions}>
                   {/* Yearly - Recommended */}
@@ -317,7 +317,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
                 disabled={purchasing}
               >
                 <LinearGradient
-                  colors={['#6366F1', '#8B5CF6']}
+                  colors={['#6366F1', '#E8863A']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.purchaseButtonGradient}
@@ -386,7 +386,7 @@ export const PremiumGate: React.FC<PremiumGateProps> = ({
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator color="#8B5CF6" />
+        <ActivityIndicator color="#E8863A" />
       </View>
     );
   }
@@ -427,7 +427,7 @@ export const PremiumGate: React.FC<PremiumGateProps> = ({
           {/* Lock overlay */}
           <View style={styles.lockOverlay}>
             <View style={styles.lockIcon}>
-              <Ionicons name="lock-closed" size={24} color="#8B5CF6" />
+              <Ionicons name="lock-closed" size={24} color="#E8863A" />
             </View>
             <Text style={styles.lockTitle}>Premium Feature</Text>
             <Text style={styles.lockFeature}>{feature}</Text>
@@ -436,7 +436,7 @@ export const PremiumGate: React.FC<PremiumGateProps> = ({
             )}
             <View style={styles.unlockButton}>
               <LinearGradient
-                colors={['#6366F1', '#8B5CF6']}
+                colors={['#6366F1', '#E8863A']}
                 style={styles.unlockButtonGradient}
               >
                 <Ionicons name="diamond" size={16} color="#fff" />
@@ -473,7 +473,7 @@ export const PremiumBadge: React.FC<{ size?: 'small' | 'medium' | 'large' }> = (
 
   return (
     <LinearGradient
-      colors={['#6366F1', '#8B5CF6']}
+      colors={['#6366F1', '#E8863A']}
       style={[styles.premiumBadgeSmall, { width: s.container, height: s.container, borderRadius: s.container / 2 }]}
     >
       <Ionicons name="diamond" size={s.icon} color="#fff" />
@@ -510,7 +510,7 @@ export const UpgradePrompt: React.FC<{
           style={styles.upgradePrompt}
         >
           <View style={styles.upgradeIcon}>
-            <Ionicons name="diamond" size={24} color="#8B5CF6" />
+            <Ionicons name="diamond" size={24} color="#E8863A" />
           </View>
           <View style={styles.upgradeContent}>
             <Text style={styles.upgradeTitle}>{title}</Text>
@@ -568,14 +568,14 @@ export const FeatureComparison: React.FC = () => {
 
       <View style={[styles.comparisonColumn, styles.premiumColumn]}>
         <LinearGradient
-          colors={['#6366F1', '#8B5CF6']}
+          colors={['#6366F1', '#E8863A']}
           style={styles.premiumHeader}
         >
           <Text style={styles.premiumHeaderText}>Premium</Text>
         </LinearGradient>
         {premiumFeatures.map((feature, i) => (
           <View key={i} style={styles.comparisonItem}>
-            <Ionicons name="checkmark-circle" size={16} color="#8B5CF6" />
+            <Ionicons name="checkmark-circle" size={16} color="#E8863A" />
             <Text style={[styles.comparisonText, styles.premiumText]}>{feature}</Text>
           </View>
         ))}
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   pricingOptionSelected: {
-    borderColor: '#8B5CF6',
+    borderColor: '#E8863A',
     backgroundColor: 'rgba(139, 92, 246, 0.1)',
   },
   savingsBadge: {
@@ -736,13 +736,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioButtonSelected: {
-    borderColor: '#8B5CF6',
+    borderColor: '#E8863A',
   },
   radioButtonInner: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
   },
 
   // Error
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   },
   restoreText: {
     fontSize: 15,
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   legalText: {
     fontSize: 11,

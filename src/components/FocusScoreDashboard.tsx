@@ -165,9 +165,9 @@ function MaturityBadge({ level }: { level: string }) {
   const config = {
     beginner: { emoji: '🌱', label: 'Beginner', color: '#22C55E' },
     developing: { emoji: '🌿', label: 'Developing', color: '#3B82F6' },
-    intermediate: { emoji: '🌳', label: 'Intermediate', color: '#8B5CF6' },
+    intermediate: { emoji: '🌳', label: 'Intermediate', color: '#E8863A' },
     advanced: { emoji: '🌲', label: 'Advanced', color: '#F59E0B' },
-    master: { emoji: '🏔️', label: 'Master', color: '#EC4899' },
+    master: { emoji: '🏔️', label: 'Master', color: '#0D7C66' },
   }[level] || { emoji: '🌱', label: 'Beginner', color: '#22C55E' };
 
   return (
@@ -255,7 +255,7 @@ export function FocusScoreDashboard({
           icon="⭐"
           value={formatPeakHour(peakHour)}
           label="Peak Hour"
-          color="#8B5CF6"
+          color="#E8863A"
         />
       </View>
 

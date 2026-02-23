@@ -1,9 +1,11 @@
 /**
  * Flow App Theme - Premium iOS Design System
  *
- * Following Apple Human Interface Guidelines (HIG)
- * Primary: iOS Blue (#007AFF) - System blue, trust, focus
- * Accent: Vibrant Pink (#FF2D55) - iOS pink, energy, motivation
+ * Numerology-inspired elemental palette:
+ * Primary: Emerald Teal (#0D7C66) - Wood element, growth, flow
+ * Accent: Sunset Orange (#E8863A) - Fire element, energy, motivation
+ * Gold: Soft Gold (#D4A017) - Premium highlights, achievements
+ * Background: Clean White (#F7F8FA) - Metal element, clarity
  */
 
 import { Dimensions, Platform, StyleSheet } from 'react-native';
@@ -23,99 +25,119 @@ export interface AppTheme {
 }
 
 const DEFAULT_BRAND = {
-  blue: '#007AFF',
-  blueLight: '#5AC8FA',
-  blueDark: '#0051D4',
-  blueSubtle: '#E5F1FF',
-  pink: '#FF2D55',
-  pinkLight: '#FF6482',
-  pinkDark: '#D70041',
-  pinkSubtle: '#FFE5EB',
-  gradientStart: '#007AFF',
-  gradientEnd: '#5856D6',
+  blue: '#0D7C66',
+  blueLight: '#14A38B',
+  blueDark: '#095C4B',
+  blueSubtle: '#E8F5F1',
+  pink: '#E8863A',
+  pinkLight: '#F0A868',
+  pinkDark: '#C26A2B',
+  pinkSubtle: '#FFF3E8',
+  gold: '#D4A017',
+  gradientStart: '#0D7C66',
+  gradientEnd: '#14A38B',
 };
 
 export const APP_THEMES: AppTheme[] = [
   {
-    id: 'ocean-blue',
-    name: 'Ocean Blue',
-    description: 'Clean & focused',
-    preview: ['#007AFF', '#5856D6'],
+    id: 'emerald-flow',
+    name: 'Emerald Flow',
+    description: 'Growth & balance',
+    preview: ['#0D7C66', '#E8863A'],
     brand: { ...DEFAULT_BRAND },
   },
   {
-    id: 'rose-gold',
-    name: 'Rose Gold',
-    description: 'Warm & elegant',
-    preview: ['#E8567F', '#C9A96E'],
+    id: 'deep-ocean',
+    name: 'Deep Ocean',
+    description: 'Calm & focused',
+    preview: ['#0A6E7A', '#D4A017'],
     brand: {
-      blue: '#E8567F',
-      blueLight: '#F2899E',
-      blueDark: '#C03A5E',
-      blueSubtle: '#FDE8EE',
-      pink: '#C9A96E',
-      pinkLight: '#D9C08E',
-      pinkDark: '#A88B4E',
-      pinkSubtle: '#F7F0E3',
-      gradientStart: '#E8567F',
-      gradientEnd: '#C9A96E',
+      ...DEFAULT_BRAND,
+      blue: '#0A6E7A',
+      blueLight: '#0E8E9A',
+      blueDark: '#075560',
+      blueSubtle: '#E5F3F5',
+      pink: '#D4A017',
+      pinkLight: '#E8BC40',
+      pinkDark: '#B08610',
+      pinkSubtle: '#FDF6E3',
+      gold: '#D4A017',
+      gradientStart: '#0A6E7A',
+      gradientEnd: '#0E8E9A',
     },
   },
   {
-    id: 'forest-green',
-    name: 'Forest Green',
-    description: 'Calm & natural',
-    preview: ['#34A853', '#2D8B59'],
+    id: 'forest-gold',
+    name: 'Forest Gold',
+    description: 'Natural & warm',
+    preview: ['#1A7A4C', '#D4A017'],
     brand: {
-      blue: '#34A853',
-      blueLight: '#66C47E',
-      blueDark: '#1E8E3E',
+      ...DEFAULT_BRAND,
+      blue: '#1A7A4C',
+      blueLight: '#2A9A66',
+      blueDark: '#105E38',
       blueSubtle: '#E6F4EA',
-      pink: '#FBBC04',
-      pinkLight: '#FDD663',
-      pinkDark: '#E8A800',
-      pinkSubtle: '#FEF7E0',
-      gradientStart: '#34A853',
-      gradientEnd: '#2D8B59',
+      pink: '#D4A017',
+      pinkLight: '#E8BC40',
+      pinkDark: '#B08610',
+      pinkSubtle: '#FDF6E3',
+      gold: '#D4A017',
+      gradientStart: '#1A7A4C',
+      gradientEnd: '#2A9A66',
     },
   },
   {
-    id: 'midnight-purple',
-    name: 'Midnight Purple',
+    id: 'midnight-teal',
+    name: 'Midnight Teal',
     description: 'Deep & creative',
-    preview: ['#7C3AED', '#A855F7'],
+    preview: ['#095C4B', '#F0943F'],
     brand: {
-      blue: '#7C3AED',
-      blueLight: '#A78BFA',
-      blueDark: '#5B21B6',
-      blueSubtle: '#EDE9FE',
-      pink: '#EC4899',
-      pinkLight: '#F472B6',
-      pinkDark: '#DB2777',
-      pinkSubtle: '#FCE7F3',
-      gradientStart: '#7C3AED',
-      gradientEnd: '#A855F7',
+      ...DEFAULT_BRAND,
+      blue: '#095C4B',
+      blueLight: '#0D7C66',
+      blueDark: '#064A3A',
+      blueSubtle: '#E0F0EC',
+      pink: '#F0943F',
+      pinkLight: '#F5B06A',
+      pinkDark: '#D07828',
+      pinkSubtle: '#FFF3E8',
+      gold: '#D4A017',
+      gradientStart: '#095C4B',
+      gradientEnd: '#0D7C66',
     },
   },
   {
-    id: 'warm-sunset',
-    name: 'Warm Sunset',
-    description: 'Bold & energizing',
-    preview: ['#F97316', '#EF4444'],
+    id: 'sage-sunset',
+    name: 'Sage Sunset',
+    description: 'Soft & energizing',
+    preview: ['#4A8C6F', '#E8863A'],
     brand: {
-      blue: '#F97316',
-      blueLight: '#FB923C',
-      blueDark: '#EA580C',
-      blueSubtle: '#FFF7ED',
-      pink: '#EF4444',
-      pinkLight: '#F87171',
-      pinkDark: '#DC2626',
-      pinkSubtle: '#FEE2E2',
-      gradientStart: '#F97316',
-      gradientEnd: '#EF4444',
+      ...DEFAULT_BRAND,
+      blue: '#4A8C6F',
+      blueLight: '#6AA88C',
+      blueDark: '#367054',
+      blueSubtle: '#EAF4EF',
+      pink: '#E8863A',
+      pinkLight: '#F0A868',
+      pinkDark: '#C26A2B',
+      pinkSubtle: '#FFF3E8',
+      gold: '#D4A017',
+      gradientStart: '#4A8C6F',
+      gradientEnd: '#6AA88C',
     },
   },
 ];
+
+// ADHD high-contrast variant for optional accessibility
+export const ADHD_HIGH_CONTRAST = {
+  primary: '#F59E0B',
+  primaryLight: '#FCD34D',
+  primaryDark: '#D97706',
+  background: '#FFFBEB',
+  progressFill: '#F59E0B',
+  progressTrack: '#FEF3C7',
+  textOnPrimary: '#78350F',
+};
 
 export function getAppThemeById(id: string): AppTheme {
   return APP_THEMES.find((t) => t.id === id) || APP_THEMES[0];
@@ -138,14 +160,14 @@ export function applyAppTheme(themeId: string) {
 // ============================================
 
 export const LIGHT_COLORS = {
-  // Backgrounds - iOS system backgrounds
-  bg: '#F2F2F7',
+  // Backgrounds - clean white with minimal grey undertone
+  bg: '#F7F8FA',
   card: '#FFFFFF',
   cardElevated: '#FFFFFF',
-  cardSecondary: '#F9F9FB',
+  cardSecondary: '#F0F2F5',
 
-  // Text - iOS text colors
-  textPrimary: '#000000',
+  // Text colors
+  textPrimary: '#1A1D26',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
   textQuaternary: '#C7C7CC',
@@ -157,32 +179,33 @@ export const LIGHT_COLORS = {
   overlay: 'rgba(0, 0, 0, 0.4)',
   separator: 'rgba(60, 60, 67, 0.29)',
 
-  // Primary Accent
+  // Primary Accent — Emerald Teal
   tint: BRAND.blue,
   tintLight: BRAND.blueSubtle,
   tintDark: BRAND.blueDark,
 
-  // Secondary Accent
+  // Secondary Accent — Sunset Orange
   accent: BRAND.pink,
   accentLight: BRAND.pinkSubtle,
   accentDark: BRAND.pinkDark,
 
-  // iOS System Colors
+  // System Colors
   success: '#34C759',
   successLight: '#E8F9ED',
-  warning: '#FF9500',
-  warningLight: '#FFF4E5',
-  error: '#FF3B30',
+  warning: '#E8863A',
+  warningLight: '#FFF3E8',
+  error: '#E04545',
   errorLight: '#FFE5E5',
   info: BRAND.blue,
   infoLight: BRAND.blueSubtle,
 
   // Semantic
   focus: BRAND.blue,
-  streak: '#FF9500',
+  streak: '#E8863A',
   completed: '#34C759',
+  gold: '#D4A017',
 
-  // iOS specific
+  // System grays
   systemGray: '#8E8E93',
   systemGray2: '#AEAEB2',
   systemGray3: '#C7C7CC',
@@ -191,7 +214,7 @@ export const LIGHT_COLORS = {
   systemGray6: '#F2F2F7',
 
   // Aliases for backward compatibility
-  text: '#000000',
+  text: '#1A1D26',
   cardBg: '#FFFFFF',
   border: 'rgba(60, 60, 67, 0.12)',
 };
@@ -220,31 +243,32 @@ export const DARK_COLORS = {
   overlay: 'rgba(0, 0, 0, 0.7)',
   separator: 'rgba(84, 84, 88, 0.65)',
 
-  // Accents
-  tint: '#0A84FF',
-  tintLight: 'rgba(10, 132, 255, 0.2)',
+  // Accents — Brightened teal for dark surfaces
+  tint: '#14A38B',
+  tintLight: 'rgba(20, 163, 139, 0.2)',
   tintDark: BRAND.blue,
 
-  accent: '#FF375F',
-  accentLight: 'rgba(255, 55, 95, 0.2)',
+  accent: '#F0943F',
+  accentLight: 'rgba(240, 148, 63, 0.2)',
   accentDark: BRAND.pink,
 
   // System Colors
   success: '#30D158',
   successLight: 'rgba(48, 209, 88, 0.2)',
-  warning: '#FF9F0A',
-  warningLight: 'rgba(255, 159, 10, 0.2)',
+  warning: '#F0943F',
+  warningLight: 'rgba(240, 148, 63, 0.2)',
   error: '#FF453A',
   errorLight: 'rgba(255, 69, 58, 0.2)',
-  info: '#0A84FF',
-  infoLight: 'rgba(10, 132, 255, 0.2)',
+  info: '#14A38B',
+  infoLight: 'rgba(20, 163, 139, 0.2)',
 
   // Semantic
-  focus: '#0A84FF',
-  streak: '#FF9F0A',
+  focus: '#14A38B',
+  streak: '#F0943F',
   completed: '#30D158',
+  gold: '#F0D060',
 
-  // iOS specific
+  // System grays
   systemGray: '#8E8E93',
   systemGray2: '#636366',
   systemGray3: '#48484A',
@@ -268,10 +292,13 @@ export const COLORS = LIGHT_COLORS;
 // ============================================
 
 export const FONTS = {
-  regular: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
-  medium: Platform.select({ ios: 'System', android: 'Roboto-Medium', default: 'System' }),
-  semibold: Platform.select({ ios: 'System', android: 'Roboto-Medium', default: 'System' }),
-  bold: Platform.select({ ios: 'System', android: 'Roboto-Bold', default: 'System' }),
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  display: 'Montserrat_700Bold',
+  displayLight: 'Montserrat_300Light',
+  system: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
 };
 
 // iOS Dynamic Type sizes
@@ -315,14 +342,14 @@ export const SPACING = {
 // ============================================
 
 export const RADIUS = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  card: 13, // iOS card corner radius
-  button: 12,
+  xs: 6,
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 24,
+  xxl: 28,
+  card: 18,
+  button: 16,
   full: 9999,
 };
 

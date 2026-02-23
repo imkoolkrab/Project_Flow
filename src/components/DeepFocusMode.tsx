@@ -57,7 +57,7 @@ const DEFAULT_CATEGORIES: AppCategory[] = [
     id: 'messaging',
     name: 'Messaging',
     icon: '💬',
-    color: '#007AFF',
+    color: '#0D7C66',
     apps: ['WhatsApp', 'Messenger', 'Telegram', 'Discord', 'Slack'],
     isBlocked: true,
   },
@@ -81,7 +81,7 @@ const DEFAULT_CATEGORIES: AppCategory[] = [
     id: 'shopping',
     name: 'Shopping',
     icon: '🛒',
-    color: '#FF9500',
+    color: '#E8863A',
     apps: ['Amazon', 'eBay', 'Etsy', 'Wish'],
     isBlocked: false,
   },
@@ -89,7 +89,7 @@ const DEFAULT_CATEGORIES: AppCategory[] = [
     id: 'news',
     name: 'News & Feeds',
     icon: '📰',
-    color: '#5856D6',
+    color: '#14A38B',
     apps: ['News apps', 'Reddit', 'RSS readers'],
     isBlocked: false,
   },
@@ -667,8 +667,8 @@ export function FocusScoreResult({
   const getScoreGrade = () => {
     if (score >= 95) return { grade: 'S', color: '#FFD700', message: 'PERFECT!' };
     if (score >= 85) return { grade: 'A', color: '#34C759', message: 'Excellent!' };
-    if (score >= 70) return { grade: 'B', color: '#0A84FF', message: 'Great job!' };
-    if (score >= 50) return { grade: 'C', color: '#FF9500', message: 'Good effort' };
+    if (score >= 70) return { grade: 'B', color: '#0D7C66', message: 'Great job!' };
+    if (score >= 50) return { grade: 'C', color: '#E8863A', message: 'Good effort' };
     return { grade: 'D', color: '#FF3B30', message: 'Keep trying!' };
   };
 
@@ -714,7 +714,7 @@ export function FocusScoreResult({
             <Ionicons
               name={bypassCount === 0 ? 'trophy' : 'warning'}
               size={24}
-              color={bypassCount === 0 ? '#FFD700' : '#FF9500'}
+              color={bypassCount === 0 ? '#FFD700' : '#E8863A'}
             />
             <Text style={styles.scoreStatValue}>{bypassCount}</Text>
             <Text style={styles.scoreStatLabel}>Bypasses</Text>
@@ -1364,7 +1364,7 @@ const styles = StyleSheet.create({
   waitTimer: {
     fontSize: FONT_SIZES.display,
     fontWeight: '300',
-    color: '#FF9500',
+    color: '#E8863A',
     marginVertical: SPACING.md,
   },
   waitMessage: {
@@ -1390,7 +1390,7 @@ const styles = StyleSheet.create({
   },
   phraseTarget: {
     fontSize: FONT_SIZES.footnote,
-    color: '#FF9500',
+    color: '#E8863A',
     fontStyle: 'italic',
     marginBottom: SPACING.lg,
   },

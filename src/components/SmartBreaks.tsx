@@ -81,7 +81,7 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     description: 'Release neck tension',
     duration: 45,
     icon: '🦢',
-    color: '#8B5CF6',
+    color: '#E8863A',
     benefits: ['Relieves neck pain', 'Improves posture', 'Reduces headaches'],
     steps: [
       'Drop your chin to chest',
@@ -98,7 +98,7 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     description: 'Release shoulder tension',
     duration: 30,
     icon: '💪',
-    color: '#8B5CF6',
+    color: '#E8863A',
     benefits: ['Releases tension', 'Improves circulation', 'Reduces stiffness'],
     steps: [
       'Raise shoulders towards ears',
@@ -115,7 +115,7 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     description: 'Prevent carpal tunnel',
     duration: 40,
     icon: '✋',
-    color: '#8B5CF6',
+    color: '#E8863A',
     benefits: ['Prevents RSI', 'Improves flexibility', 'Reduces typing strain'],
     steps: [
       'Extend arm with palm up',
@@ -131,7 +131,7 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     description: 'Stretch your spine',
     duration: 60,
     icon: '🔄',
-    color: '#8B5CF6',
+    color: '#E8863A',
     benefits: ['Spinal mobility', 'Core engagement', 'Back relief'],
     steps: [
       'Sit up straight in chair',
@@ -238,7 +238,7 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     description: '5 deep breaths to center',
     duration: 30,
     icon: '🌬️',
-    color: '#EC4899',
+    color: '#0D7C66',
     benefits: ['Stress relief', 'Mental clarity', 'Calms nerves'],
     steps: [
       'Close your eyes',
@@ -256,7 +256,7 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     description: 'Think of 3 things you\'re grateful for',
     duration: 60,
     icon: '🙏',
-    color: '#EC4899',
+    color: '#0D7C66',
     benefits: ['Mood boost', 'Perspective shift', 'Stress reduction'],
     steps: [
       'Close your eyes',
@@ -285,6 +285,41 @@ export const BREAK_ACTIVITIES: BreakActivity[] = [
     ],
   },
 ];
+
+/**
+ * Get a contextual break recommendation from the SmartBreaks catalog.
+ * Standalone function usable outside the SmartBreaksSelector component.
+ */
+export function getContextualBreakRecommendation(context: {
+  sessionType?: string;
+  blockNumber: number;
+  timeOfDay: number;
+}): BreakActivity {
+  let type: BreakType;
+  if (context.blockNumber <= 1) type = 'eye-rest';
+  else if (context.blockNumber === 2) type = 'hydration';
+  else if (context.blockNumber >= 3) type = 'movement';
+  else type = 'stretch';
+
+  if (context.timeOfDay >= 21 || context.timeOfDay < 6) type = 'mindfulness';
+
+  const candidates = BREAK_ACTIVITIES.filter((a) => a.type === type);
+  return candidates[Math.floor(Math.random() * candidates.length)] || BREAK_ACTIVITIES[0];
+}
+
+/**
+ * Find a SmartBreaks activity by ID, with optional type fallback.
+ */
+export function findBreakActivityById(
+  id: string,
+  fallbackType?: BreakType,
+): BreakActivity | null {
+  return (
+    BREAK_ACTIVITIES.find((a) => a.id === id) ||
+    (fallbackType ? BREAK_ACTIVITIES.find((a) => a.type === fallbackType) : null) ||
+    null
+  );
+}
 
 // Break Activity Card
 function BreakActivityCard({

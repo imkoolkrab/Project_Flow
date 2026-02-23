@@ -150,6 +150,7 @@ export enum UpgradeTrigger {
   AFTER_FIRST_WEEK_SUCCESS = 'after_first_week_success',
   TEAM_FEATURE_ATTEMPT = 'team_feature_attempt',
   WELLNESS_FEATURE_ATTEMPT = 'wellness_feature_attempt',
+  STREAK_FREEZE_NEEDED = 'streak_freeze_needed',
 }
 
 export interface UpgradePrompt {
@@ -330,6 +331,21 @@ export const UPGRADE_PROMPTS: Record<UpgradeTrigger, UpgradePrompt> = {
     ],
     primaryCTA: 'Try Premium Free',
     secondaryCTA: 'Stay Free',
+    targetTier: SubscriptionTier.PREMIUM,
+  },
+
+  [UpgradeTrigger.STREAK_FREEZE_NEEDED]: {
+    trigger: UpgradeTrigger.STREAK_FREEZE_NEEDED,
+    title: 'Save Your Streak! 🔥',
+    message: "Your streak is about to break! Premium members get streak freezes to protect their progress.",
+    benefits: [
+      'Up to 3 streak freezes per month',
+      'Never lose your progress',
+      'Advanced analytics & insights',
+      'All premium sounds & themes',
+    ],
+    primaryCTA: 'Save My Streak',
+    secondaryCTA: 'Let It Break',
     targetTier: SubscriptionTier.PREMIUM,
   },
 };

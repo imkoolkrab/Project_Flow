@@ -9,8 +9,8 @@ import { AppState, Platform } from 'react-native';
 // CONFIGURATION
 // ============================================================================
 
-const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co'; // Replace with actual URL
-const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY'; // Replace with actual key
+const SUPABASE_URL = 'https://rdxjcclvpdwyavbgxnct.supabase.co'; // Replace with actual URL
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkeGpjY2x2cGR3eWF2Ymd4bmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE3NzMzOTcsImV4cCI6MjA4NzM0OTM5N30.C8Y_eIhch11MCqebMl6AaE7G0r_nMqdjrK994HfzfPU'; // Replace with actual key
 
 // ============================================================================
 // DATABASE TYPES
@@ -944,6 +944,60 @@ class SupabaseService {
         },
         (payload) => {
           callback(payload.new as PartnershipRow);
+        }
+      )
+      .subscribe();
+  }
+
+  // Focus room subscriptions
+  subscribeToRoomUpdates(roomId: string, callback: (room: any) => void) {
+    return this.client
+      .channel(`room:${roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'focus_rooms',
+          filter: `id=eq.${roomId}`,
+        },
+        (payload) => {
+          callback(payload.new);
+        }
+      )
+      .subscribe();
+  }
+
+  subscribeToRoomParticipants(roomId: string, callback: (participant: any) => void) {
+    return this.client
+      .channel(`room_participants:${roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'room_participants',
+          filter: `room_id=eq.${roomId}`,
+        },
+        (payload) => {
+          callback(payload.new);
+        }
+      )
+      .subscribe();
+  }
+
+  subscribeToPublicRooms(callback: (room: any) => void) {
+    return this.client
+      .channel('public_rooms')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'focus_rooms',
+        },
+        (payload) => {
+          callback(payload.new);
         }
       )
       .subscribe();

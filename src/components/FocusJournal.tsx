@@ -53,7 +53,7 @@ const MOOD_CONFIG: Record<Mood, { emoji: string; label: string; color: string }>
   good: { emoji: '🙂', label: 'Good', color: '#84CC16' },
   okay: { emoji: '😐', label: 'Okay', color: '#F59E0B' },
   low: { emoji: '😔', label: 'Low', color: '#EF4444' },
-  stressed: { emoji: '😰', label: 'Stressed', color: '#8B5CF6' },
+  stressed: { emoji: '😰', label: 'Stressed', color: '#E8863A' },
 };
 
 // Journal prompts

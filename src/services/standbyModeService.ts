@@ -143,7 +143,7 @@ export class StandByModeService {
       showStreak: true,
       showMotivation: true,
       nightModeEnabled: true,
-      accentColor: '#007AFF',
+      accentColor: '#0D7C66',
       dimAfterSeconds: 30,
     };
   }
@@ -372,10 +372,10 @@ export class StandByModeService {
     // Convert to red-tinted for night mode (easier on eyes)
     // This is a simplified version - real implementation would use color math
     const nightColors: Record<string, string> = {
-      '#007AFF': '#FF6B6B', // Blue → Soft red
+      '#0D7C66': '#FF6B6B', // Teal → Soft red
       '#34C759': '#FF8C69', // Green → Coral
-      '#FF9500': '#FF7043', // Orange → Darker orange
-      '#5856D6': '#FF6B9D', // Purple → Pink
+      '#E8863A': '#FF7043', // Orange → Darker orange
+      '#14A38B': '#FF6B9D', // Light teal → Pink
     };
     return nightColors[color] || '#FF6B6B';
   }

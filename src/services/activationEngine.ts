@@ -311,6 +311,33 @@ class ActivationEngineService {
   }
 
   // --------------------------------------------------------------------------
+  // Flow Challenge Integration
+  // --------------------------------------------------------------------------
+
+  /**
+   * Check if the 21-day Flow Challenge is active.
+   * When active, the 7-day activation milestones are subsumed.
+   */
+  isFlowChallengeActive(): boolean {
+    try {
+      const { flowChallengeService } = require('./flowChallengeService');
+      return flowChallengeService.isActive();
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Whether to show the activation journey UI.
+   * Returns false if the 21-day challenge is active (it supersedes).
+   */
+  shouldShowActivationJourney(): boolean {
+    if (this.isFlowChallengeActive()) return false;
+    if (this.status?.hasCompletedActivation) return false;
+    return true;
+  }
+
+  // --------------------------------------------------------------------------
   // Notifications & Reminders
   // --------------------------------------------------------------------------
 

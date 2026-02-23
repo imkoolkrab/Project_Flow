@@ -8,11 +8,107 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { COLORS, SPACING, RADIUS, LAYOUT } from '../constants/theme';
+import { COLORS, SPACING, RADIUS, LAYOUT, ThemeColors } from '../constants/theme';
+import { useThemeColors } from '../contexts/ThemeContext';
 import { useSession } from '../hooks/useSession';
 import { Card } from '../components';
 import { formatMinutes } from '../utils/formatTime';
 import { getAllAchievements, getUnlockedCount, getNextAchievement } from '../utils/achievements';
+
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.bg },
+    scrollView: { flex: 1 },
+    content: { padding: SPACING.md, paddingBottom: SPACING.xl + LAYOUT.tabBarHeight },
+    title: { fontSize: 28, fontWeight: '700', color: colors.textPrimary, marginBottom: SPACING.lg },
+    overviewGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: SPACING.sm, marginBottom: SPACING.lg },
+    overviewCard: { width: '48%' as any, alignItems: 'center' as const, paddingVertical: SPACING.md },
+    overviewIcon: { fontSize: 20, marginBottom: SPACING.xs },
+    overviewValue: { fontSize: 24, fontWeight: '700', color: colors.textPrimary, marginBottom: 2 },
+    overviewLabel: { fontSize: 11, color: colors.textSecondary, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+    sectionTitle: { fontSize: 18, fontWeight: '600', color: colors.textPrimary, marginBottom: SPACING.md, marginTop: SPACING.lg },
+    summaryCard: { padding: SPACING.lg, marginBottom: SPACING.md },
+    summaryHeader: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const, marginBottom: SPACING.md },
+    summaryTitle: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
+    changeBadge: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADIUS.full },
+    changeText: { fontSize: 12, fontWeight: '600' },
+    summaryStats: { flexDirection: 'row' as const, marginBottom: SPACING.lg },
+    summaryStat: { flex: 1, alignItems: 'center' as const },
+    summaryValue: { fontSize: 20, fontWeight: '700', color: colors.textPrimary },
+    summaryLabel: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
+    summaryDivider: { width: 1, backgroundColor: colors.divider, marginHorizontal: SPACING.sm },
+    goalContainer: { marginBottom: SPACING.md },
+    goalHeader: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, marginBottom: SPACING.xs },
+    goalLabel: { fontSize: 12, color: colors.textSecondary },
+    goalValue: { fontSize: 12, fontWeight: '600', color: colors.tint },
+    goalBar: { height: 6, backgroundColor: colors.subtle, borderRadius: 3, overflow: 'hidden' as const },
+    goalFill: { height: '100%' as any, backgroundColor: colors.tint, borderRadius: 3 },
+    insightContainer: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: colors.subtle, padding: SPACING.md, borderRadius: RADIUS.md, marginBottom: SPACING.sm },
+    insightIcon: { fontSize: 20, marginRight: SPACING.sm },
+    insightText: { flex: 1, fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+    bestDayContainer: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const, paddingTop: SPACING.sm, borderTopWidth: 1, borderTopColor: colors.divider },
+    bestDayLabel: { fontSize: 12, color: colors.textTertiary },
+    bestDayValue: { fontSize: 12, fontWeight: '600', color: colors.textPrimary },
+    achievementCard: { padding: SPACING.lg, marginTop: SPACING.md },
+    achievementHeader: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const, marginBottom: SPACING.lg },
+    achievementTitle: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
+    achievementSubtitle: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+    achievementProgress: { alignItems: 'center' as const },
+    achievementHeaderRight: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: SPACING.sm },
+    chevron: { fontSize: 24, color: colors.textTertiary, fontWeight: '300' },
+    progressCircle: { width: 50, height: 50, borderRadius: 25, backgroundColor: colors.tintLight, alignItems: 'center' as const, justifyContent: 'center' as const },
+    progressPercent: { fontSize: 14, fontWeight: '700', color: colors.tint },
+    nextAchievements: { gap: SPACING.md },
+    nextItem: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: SPACING.sm },
+    nextIcon: { fontSize: 24 },
+    nextInfo: { flex: 1 },
+    nextName: { fontSize: 13, fontWeight: '500', color: colors.textPrimary, marginBottom: 4 },
+    nextBar: { height: 4, backgroundColor: colors.subtle, borderRadius: 2, overflow: 'hidden' as const },
+    nextFill: { height: '100%' as any, backgroundColor: colors.tint, borderRadius: 2 },
+    nextPercent: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, width: 35, textAlign: 'right' as const },
+    ringBackground: { position: 'absolute' as const, borderColor: colors.subtle },
+    ringProgress: { position: 'absolute' as const },
+    weekCard: { padding: SPACING.lg },
+    weekChart: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'flex-end' as const, height: 120 },
+    chartBar: { alignItems: 'center' as const, flex: 1 },
+    chartMinutes: { fontSize: 9, color: colors.textTertiary, marginBottom: 4, height: 12 },
+    barContainer: { height: 80, justifyContent: 'flex-end' as const },
+    bar: { width: 24, borderRadius: 6, minHeight: 4 },
+    chartLabel: { fontSize: 10, color: colors.textTertiary, marginTop: SPACING.xs },
+    chartLabelActive: { color: colors.tint, fontWeight: '600' },
+    sessionCard: { marginBottom: SPACING.sm },
+    sessionRow: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const },
+    sessionInfo: {},
+    sessionMode: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+    sessionTime: { fontSize: 12, color: colors.textTertiary, marginTop: 2 },
+    sessionRight: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: SPACING.sm },
+    sessionDuration: { backgroundColor: colors.subtle, paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADIUS.sm },
+    sessionDurationText: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
+    completedBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.successLight, alignItems: 'center' as const, justifyContent: 'center' as const },
+    completedIcon: { fontSize: 12, color: colors.success },
+    sessionRating: { marginTop: SPACING.sm, paddingTop: SPACING.sm, borderTopWidth: 1, borderTopColor: colors.divider },
+    ratingText: { fontSize: 12, color: colors.textSecondary },
+    emptyCard: { alignItems: 'center' as const, paddingVertical: SPACING.xl },
+    emptyIcon: { fontSize: 32, marginBottom: SPACING.sm },
+    emptyText: { fontSize: 16, color: colors.textSecondary, marginBottom: SPACING.xs },
+    emptySubtext: { fontSize: 14, color: colors.textTertiary },
+    tipCard: { flexDirection: 'row' as const, alignItems: 'center' as const, padding: SPACING.md, marginBottom: SPACING.xl },
+    tipIcon: { fontSize: 24, marginRight: SPACING.md },
+    tipText: { flex: 1, fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+    insightsLink: { backgroundColor: colors.card, borderRadius: RADIUS.md, padding: SPACING.md, marginTop: SPACING.lg, marginBottom: SPACING.sm, borderWidth: 1, borderColor: colors.tintLight },
+    insightsLinkContent: { flexDirection: 'row' as const, alignItems: 'center' as const },
+    insightsLinkIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.tintLight, alignItems: 'center' as const, justifyContent: 'center' as const, marginRight: SPACING.md },
+    insightsIconText: { fontSize: 20 },
+    insightsLinkText: { flex: 1 },
+    insightsLinkTitle: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+    insightsLinkSubtitle: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  });
+}
+
+function useStyles() {
+  const { colors } = useThemeColors();
+  return useMemo(() => makeStyles(colors), [colors]);
+}
 
 // Progress ring component for achievements
 function ProgressRing({
@@ -79,6 +175,7 @@ function WeeklySummary({
   weekSessions: number;
   lastWeekSessions: number;
 }) {
+  const styles = useStyles();
   const percentChange = lastWeekMinutes > 0
     ? Math.round(((weekMinutes - lastWeekMinutes) / lastWeekMinutes) * 100)
     : weekMinutes > 0 ? 100 : 0;
@@ -195,6 +292,7 @@ function getWeeklyInsight(percentChange: number, avgDaily: number, bestDay: { da
 
 // Achievement Progress Card
 function AchievementProgress({ stats, onPress }: { stats: any; onPress?: () => void }) {
+  const styles = useStyles();
   const achievements = getAllAchievements(stats, []);
   const unlockedCount = getUnlockedCount(achievements);
   const totalCount = achievements.length;
@@ -266,6 +364,7 @@ function AchievementProgress({ stats, onPress }: { stats: any; onPress?: () => v
 }
 
 export function StatsScreen() {
+  const styles = useStyles();
   const navigation = useNavigation<any>();
   const { sessions, stats } = useSession();
 
@@ -462,6 +561,26 @@ export function StatsScreen() {
           </Card>
         )}
 
+        {/* Session History Link */}
+        <TouchableOpacity
+          style={styles.insightsLink}
+          onPress={() => navigation.navigate('SessionHistory')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.insightsLinkContent}>
+            <View style={styles.insightsLinkIcon}>
+              <Text style={styles.insightsIconText}>📋</Text>
+            </View>
+            <View style={styles.insightsLinkText}>
+              <Text style={styles.insightsLinkTitle}>Session History</Text>
+              <Text style={styles.insightsLinkSubtitle}>
+                Browse and filter all your past sessions
+              </Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </View>
+        </TouchableOpacity>
+
         {/* Focus Insights Link */}
         <TouchableOpacity
           style={styles.insightsLink}
@@ -507,443 +626,3 @@ function getTipForUser(stats: any, completionRate: number): string {
   const applicableTip = tips.find(t => t.condition);
   return applicableTip?.tip || "Focus sessions work best in 25-45 minute blocks. Find your optimal duration!";
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    padding: SPACING.md,
-    paddingBottom: SPACING.xl + LAYOUT.tabBarHeight,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.lg,
-  },
-
-  // Overview
-  overviewGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-    marginBottom: SPACING.lg,
-  },
-  overviewCard: {
-    width: '48%',
-    alignItems: 'center',
-    paddingVertical: SPACING.md,
-  },
-  overviewIcon: {
-    fontSize: 20,
-    marginBottom: SPACING.xs,
-  },
-  overviewValue: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: 2,
-  },
-  overviewLabel: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-
-  // Section
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.md,
-    marginTop: SPACING.lg,
-  },
-
-  // Weekly Summary
-  summaryCard: {
-    padding: SPACING.lg,
-    marginBottom: SPACING.md,
-  },
-  summaryHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  summaryTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-  changeBadge: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.full,
-  },
-  changeText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  summaryStats: {
-    flexDirection: 'row',
-    marginBottom: SPACING.lg,
-  },
-  summaryStat: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  summaryValue: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  summaryLabel: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-  summaryDivider: {
-    width: 1,
-    backgroundColor: COLORS.divider,
-    marginHorizontal: SPACING.sm,
-  },
-  goalContainer: {
-    marginBottom: SPACING.md,
-  },
-  goalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: SPACING.xs,
-  },
-  goalLabel: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-  },
-  goalValue: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.tint,
-  },
-  goalBar: {
-    height: 6,
-    backgroundColor: COLORS.subtle,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  goalFill: {
-    height: '100%',
-    backgroundColor: COLORS.tint,
-    borderRadius: 3,
-  },
-  insightContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.subtle,
-    padding: SPACING.md,
-    borderRadius: RADIUS.md,
-    marginBottom: SPACING.sm,
-  },
-  insightIcon: {
-    fontSize: 20,
-    marginRight: SPACING.sm,
-  },
-  insightText: {
-    flex: 1,
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    lineHeight: 18,
-  },
-  bestDayContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
-  },
-  bestDayLabel: {
-    fontSize: 12,
-    color: COLORS.textTertiary,
-  },
-  bestDayValue: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-
-  // Achievement Card
-  achievementCard: {
-    padding: SPACING.lg,
-    marginTop: SPACING.md,
-  },
-  achievementHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.lg,
-  },
-  achievementTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-  achievementSubtitle: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-  achievementProgress: {
-    alignItems: 'center',
-  },
-  achievementHeaderRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  chevron: {
-    fontSize: 24,
-    color: COLORS.textTertiary,
-    fontWeight: '300',
-  },
-  progressCircle: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: COLORS.tintLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  progressPercent: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.tint,
-  },
-  nextAchievements: {
-    gap: SPACING.md,
-  },
-  nextItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  nextIcon: {
-    fontSize: 24,
-  },
-  nextInfo: {
-    flex: 1,
-  },
-  nextName: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: COLORS.textPrimary,
-    marginBottom: 4,
-  },
-  nextBar: {
-    height: 4,
-    backgroundColor: COLORS.subtle,
-    borderRadius: 2,
-    overflow: 'hidden',
-  },
-  nextFill: {
-    height: '100%',
-    backgroundColor: COLORS.tint,
-    borderRadius: 2,
-  },
-  nextPercent: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-    width: 35,
-    textAlign: 'right',
-  },
-
-  // Progress Ring
-  ringBackground: {
-    position: 'absolute',
-    borderColor: COLORS.subtle,
-  },
-  ringProgress: {
-    position: 'absolute',
-  },
-
-  // Week Card
-  weekCard: {
-    padding: SPACING.lg,
-  },
-  weekChart: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    height: 120,
-  },
-  chartBar: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  chartMinutes: {
-    fontSize: 9,
-    color: COLORS.textTertiary,
-    marginBottom: 4,
-    height: 12,
-  },
-  barContainer: {
-    height: 80,
-    justifyContent: 'flex-end',
-  },
-  bar: {
-    width: 24,
-    borderRadius: 6,
-    minHeight: 4,
-  },
-  chartLabel: {
-    fontSize: 10,
-    color: COLORS.textTertiary,
-    marginTop: SPACING.xs,
-  },
-  chartLabelActive: {
-    color: COLORS.tint,
-    fontWeight: '600',
-  },
-
-  // Sessions
-  sessionCard: {
-    marginBottom: SPACING.sm,
-  },
-  sessionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  sessionInfo: {},
-  sessionMode: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-  sessionTime: {
-    fontSize: 12,
-    color: COLORS.textTertiary,
-    marginTop: 2,
-  },
-  sessionRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  sessionDuration: {
-    backgroundColor: COLORS.subtle,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.sm,
-  },
-  sessionDurationText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  completedBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: COLORS.successLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completedIcon: {
-    fontSize: 12,
-    color: COLORS.success,
-  },
-  sessionRating: {
-    marginTop: SPACING.sm,
-    paddingTop: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
-  },
-  ratingText: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-  },
-
-  // Empty
-  emptyCard: {
-    alignItems: 'center',
-    paddingVertical: SPACING.xl,
-  },
-  emptyIcon: {
-    fontSize: 32,
-    marginBottom: SPACING.sm,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.xs,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: COLORS.textTertiary,
-  },
-
-  // Tips
-  tipCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: SPACING.md,
-    marginBottom: SPACING.xl,
-  },
-  tipIcon: {
-    fontSize: 24,
-    marginRight: SPACING.md,
-  },
-  tipText: {
-    flex: 1,
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    lineHeight: 20,
-  },
-
-  // Insights Link
-  insightsLink: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.md,
-    padding: SPACING.md,
-    marginTop: SPACING.lg,
-    marginBottom: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.tintLight,
-  },
-  insightsLinkContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  insightsLinkIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: COLORS.tintLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: SPACING.md,
-  },
-  insightsIconText: {
-    fontSize: 20,
-  },
-  insightsLinkText: {
-    flex: 1,
-  },
-  insightsLinkTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-  insightsLinkSubtitle: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-});

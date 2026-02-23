@@ -24,17 +24,17 @@ interface AchievementBadgeProps {
 const RARITY_COLORS = {
   common: ['#6B7280', '#4B5563'],
   rare: ['#3B82F6', '#2563EB'],
-  epic: ['#8B5CF6', '#7C3AED'],
+  epic: ['#E8863A', '#E8863A'],
   legendary: ['#F59E0B', '#D97706'],
-  mythic: ['#EC4899', '#DB2777'],
+  mythic: ['#0D7C66', '#095C4B'],
 };
 
 const RARITY_GLOW = {
   common: '#6B7280',
   rare: '#3B82F6',
-  epic: '#8B5CF6',
+  epic: '#E8863A',
   legendary: '#F59E0B',
-  mythic: '#EC4899',
+  mythic: '#0D7C66',
 };
 
 export function AchievementBadge({

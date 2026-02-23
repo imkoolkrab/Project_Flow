@@ -70,7 +70,7 @@ const BREATHING_PATTERNS: BreathingPattern[] = [
     holdAfter: 4,
     cycles: 4,
     icon: 'square-outline',
-    gradient: ['#6366F1', '#8B5CF6'],
+    gradient: ['#6366F1', '#E8863A'],
     benefit: 'Reduces stress & anxiety',
   },
   {
@@ -83,7 +83,7 @@ const BREATHING_PATTERNS: BreathingPattern[] = [
     holdAfter: 0,
     cycles: 4,
     icon: 'moon',
-    gradient: ['#8B5CF6', '#A855F7'],
+    gradient: ['#E8863A', '#F0A868'],
     benefit: 'Promotes deep relaxation',
   },
   {
@@ -121,7 +121,7 @@ const QUICK_SESSIONS: MeditationSession[] = [
     duration: 60,
     description: 'Quick reset between tasks',
     icon: 'refresh',
-    gradient: ['#6366F1', '#8B5CF6'],
+    gradient: ['#6366F1', '#E8863A'],
     type: 'breathing',
     guidedSteps: [
       'Close your eyes and take a deep breath',
@@ -568,7 +568,7 @@ const BreathingSession: React.FC<{
               </View>
             )}
             <View style={styles.instructionStep}>
-              <View style={[styles.instructionDot, { backgroundColor: '#8B5CF6' }]} />
+              <View style={[styles.instructionDot, { backgroundColor: '#E8863A' }]} />
               <Text style={styles.instructionText}>Exhale for {pattern.exhale}s</Text>
             </View>
             {pattern.holdAfter > 0 && (
@@ -818,7 +818,7 @@ export const MindfulnessMinutesScreen: React.FC<{
             <Ionicons
               name={tab.icon as any}
               size={18}
-              color={activeTab === tab.id ? '#8B5CF6' : 'rgba(255,255,255,0.5)'}
+              color={activeTab === tab.id ? '#E8863A' : 'rgba(255,255,255,0.5)'}
             />
             <Text style={[styles.tabLabel, activeTab === tab.id && styles.tabLabelActive]}>
               {tab.label}
@@ -1006,7 +1006,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.5)',
   },
   tabLabelActive: {
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
 
   // Patterns grid
@@ -1133,7 +1133,7 @@ const styles = StyleSheet.create({
   cycleText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   breathingArea: {
     flex: 1,

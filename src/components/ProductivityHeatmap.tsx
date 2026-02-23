@@ -22,11 +22,11 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 export function ProductivityHeatmap({ data }: ProductivityHeatmapProps) {
   const getIntensityColor = (intensity: number) => {
     if (intensity === 0) return COLORS.border;
-    if (intensity < 20) return '#007AFF20';
-    if (intensity < 40) return '#007AFF40';
-    if (intensity < 60) return '#007AFF60';
-    if (intensity < 80) return '#007AFF80';
-    return '#007AFF';
+    if (intensity < 20) return '#0D7C6620';
+    if (intensity < 40) return '#0D7C6640';
+    if (intensity < 60) return '#0D7C6660';
+    if (intensity < 80) return '#0D7C6680';
+    return '#0D7C66';
   };
 
   const getCell = (day: string, hour: number) => {

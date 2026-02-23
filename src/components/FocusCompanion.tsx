@@ -69,7 +69,7 @@ const STAGE_CONFIG = {
     emoji: '🌸',
     label: 'Blooming',
     minMinutes: 60,
-    color: '#EC4899',
+    color: '#0D7C66',
     scale: 1.1,
   },
 };

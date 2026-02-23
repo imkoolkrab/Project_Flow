@@ -74,7 +74,7 @@ interface ChatMessage {
 
 const FOCUS_PERSONALITIES = [
   { id: 'early_bird', name: 'Early Bird', icon: 'sunny', color: '#F59E0B' },
-  { id: 'night_owl', name: 'Night Owl', icon: 'moon', color: '#8B5CF6' },
+  { id: 'night_owl', name: 'Night Owl', icon: 'moon', color: '#E8863A' },
   { id: 'marathoner', name: 'Marathoner', icon: 'trending-up', color: '#10B981' },
   { id: 'sprinter', name: 'Sprinter', icon: 'flash', color: '#EF4444' },
   { id: 'zen_master', name: 'Zen Master', icon: 'leaf', color: '#06B6D4' },
@@ -230,7 +230,7 @@ const PartnerCard: React.FC<{
         <View style={styles.partnerHeader}>
           <View style={styles.avatarContainer}>
             <LinearGradient
-              colors={['#6366F1', '#8B5CF6']}
+              colors={['#6366F1', '#E8863A']}
               style={styles.avatarGradient}
             >
               <Text style={styles.avatarText}>{partner.name.charAt(0)}</Text>
@@ -270,7 +270,7 @@ const PartnerCard: React.FC<{
             <Text style={styles.partnerStatText}>{partner.currentStreak}d streak</Text>
           </View>
           <View style={styles.partnerStat}>
-            <Ionicons name="time" size={16} color="#8B5CF6" />
+            <Ionicons name="time" size={16} color="#E8863A" />
             <Text style={styles.partnerStatText}>{partner.totalFocusHours}h total</Text>
           </View>
         </View>
@@ -300,7 +300,7 @@ const PartnerCard: React.FC<{
             }}
           >
             <LinearGradient
-              colors={['#6366F1', '#8B5CF6']}
+              colors={['#6366F1', '#E8863A']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.connectButton}
@@ -461,7 +461,7 @@ const ProfileModal: React.FC<{
             {/* Header */}
             <View style={styles.profileHeader}>
               <LinearGradient
-                colors={['#6366F1', '#8B5CF6']}
+                colors={['#6366F1', '#E8863A']}
                 style={styles.profileAvatar}
               >
                 <Text style={styles.profileAvatarText}>{partner.name.charAt(0)}</Text>
@@ -503,7 +503,7 @@ const ProfileModal: React.FC<{
                   if (!badge) return null;
                   return (
                     <View key={badge.id} style={styles.badge}>
-                      <Ionicons name={badge.icon as any} size={20} color="#8B5CF6" />
+                      <Ionicons name={badge.icon as any} size={20} color="#E8863A" />
                       <Text style={styles.badgeName}>{badge.name}</Text>
                     </View>
                   );
@@ -544,7 +544,7 @@ const ProfileModal: React.FC<{
               }}
             >
               <LinearGradient
-                colors={['#6366F1', '#8B5CF6']}
+                colors={['#6366F1', '#E8863A']}
                 style={styles.profileConnectButton}
               >
                 <Ionicons name="person-add" size={20} color="#fff" />
@@ -615,7 +615,7 @@ const ConnectRequestModal: React.FC<{
 
               <TouchableOpacity onPress={handleSend}>
                 <LinearGradient
-                  colors={['#6366F1', '#8B5CF6']}
+                  colors={['#6366F1', '#E8863A']}
                   style={styles.sendButton}
                 >
                   <Ionicons name="send" size={18} color="#fff" />
@@ -700,7 +700,7 @@ export const AccountabilityPartnerScreen: React.FC<{
             <Ionicons
               name={tab.icon as any}
               size={18}
-              color={activeTab === tab.id ? '#8B5CF6' : 'rgba(255,255,255,0.5)'}
+              color={activeTab === tab.id ? '#E8863A' : 'rgba(255,255,255,0.5)'}
             />
             <Text style={[styles.tabLabel, activeTab === tab.id && styles.tabLabelActive]}>
               {tab.label}
@@ -727,7 +727,7 @@ export const AccountabilityPartnerScreen: React.FC<{
                 colors={['rgba(99, 102, 241, 0.15)', 'rgba(139, 92, 246, 0.08)']}
                 style={styles.matchingInfoGradient}
               >
-                <Ionicons name="sparkles" size={24} color="#8B5CF6" />
+                <Ionicons name="sparkles" size={24} color="#E8863A" />
                 <View style={styles.matchingInfoContent}>
                   <Text style={styles.matchingInfoTitle}>AI-Powered Matching</Text>
                   <Text style={styles.matchingInfoText}>
@@ -771,7 +771,7 @@ export const AccountabilityPartnerScreen: React.FC<{
                   colors={['rgba(99, 102, 241, 0.2)', 'rgba(139, 92, 246, 0.1)']}
                   style={styles.emptyStateIcon}
                 >
-                  <Ionicons name="people" size={48} color="#8B5CF6" />
+                  <Ionicons name="people" size={48} color="#E8863A" />
                 </LinearGradient>
                 <Text style={styles.emptyStateTitle}>No Partners Yet</Text>
                 <Text style={styles.emptyStateText}>
@@ -782,7 +782,7 @@ export const AccountabilityPartnerScreen: React.FC<{
                   style={styles.emptyStateButton}
                 >
                   <LinearGradient
-                    colors={['#6366F1', '#8B5CF6']}
+                    colors={['#6366F1', '#E8863A']}
                     style={styles.emptyStateButtonGradient}
                   >
                     <Text style={styles.emptyStateButtonText}>Find Partners</Text>
@@ -839,7 +839,7 @@ export const AccountabilityWidget: React.FC<{
       >
         <View style={styles.widgetHeader}>
           <View style={styles.widgetIcon}>
-            <Ionicons name="people" size={20} color="#8B5CF6" />
+            <Ionicons name="people" size={20} color="#E8863A" />
           </View>
           <Text style={styles.widgetTitle}>Accountability</Text>
           <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.5)" />
@@ -943,10 +943,10 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.5)',
   },
   tabLabelActive: {
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   tabBadge: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 8,
@@ -1112,7 +1112,7 @@ const styles = StyleSheet.create({
   },
   interestTagText: {
     fontSize: 12,
-    color: '#A78BFA',
+    color: '#F0A868',
   },
   partnerActions: {
     flexDirection: 'row',
@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
   },
   badgeName: {
     fontSize: 13,
-    color: '#A78BFA',
+    color: '#F0A868',
   },
   preferredTimes: {
     marginBottom: 24,

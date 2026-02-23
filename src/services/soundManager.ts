@@ -47,7 +47,7 @@ export const AMBIENT_SOUNDS: AmbientSound[] = [
     description: 'Gentle rainfall',
     icon: 'rainy',
     category: 'nature',
-    color: '#007AFF',
+    color: '#0D7C66',
   },
   {
     id: 'ocean',
@@ -55,7 +55,7 @@ export const AMBIENT_SOUNDS: AmbientSound[] = [
     description: 'Calming ocean waves',
     icon: 'water',
     category: 'nature',
-    color: '#5AC8FA',
+    color: '#14A38B',
   },
   {
     id: 'forest',
@@ -79,7 +79,7 @@ export const AMBIENT_SOUNDS: AmbientSound[] = [
     description: 'Crackling fire',
     icon: 'flame',
     category: 'nature',
-    color: '#FF9500',
+    color: '#E8863A',
   },
   {
     id: 'cafe',
@@ -111,7 +111,7 @@ export const AMBIENT_SOUNDS: AmbientSound[] = [
     description: 'Balanced frequency noise',
     icon: 'radio',
     category: 'noise',
-    color: '#FF2D55',
+    color: '#E8863A',
   },
   {
     id: 'lofi',
@@ -129,7 +129,7 @@ export const AMBIENT_SOUNDS: AmbientSound[] = [
     icon: 'musical-note',
     category: 'music',
     premium: true,
-    color: '#5856D6',
+    color: '#14A38B',
   },
 ];
 

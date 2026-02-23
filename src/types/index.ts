@@ -10,7 +10,7 @@ export interface Session {
   reflection?: string;
 }
 
-export type FocusMode = 'pomodoro' | 'deep' | 'quick';
+export type FocusMode = 'pomodoro' | 'deep' | 'quick' | 'breathe' | 'meditate' | 'stretch';
 
 export interface FocusModeConfig {
   id: FocusMode;

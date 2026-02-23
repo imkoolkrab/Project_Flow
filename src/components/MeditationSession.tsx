@@ -5,7 +5,7 @@
  * Features ambient backgrounds, timed sessions, and guided audio cues
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import {
   Dimensions,
   Platform,
   ScrollView,
+  FlatList,
 } from 'react-native';
 import { COLORS, SPACING, RADIUS, BRAND } from '../constants/theme';
 import { haptics } from '../services/sound';
@@ -876,6 +877,51 @@ const MEDITATION_LIBRARY: MeditationType[] = [
   },
 ];
 
+// Hoisted outside component — created once, never re-allocated
+const MEDITATION_CATEGORIES: { id: MeditationType['category'] | 'all'; label: string; icon: string }[] = [
+  { id: 'all', label: 'All', icon: '✨' },
+  { id: 'mindfulness', label: 'Mindfulness', icon: '🧘' },
+  { id: 'focus', label: 'Focus', icon: '🎯' },
+  { id: 'stress', label: 'Stress', icon: '🌊' },
+  { id: 'sleep', label: 'Sleep', icon: '🌙' },
+  { id: 'gratitude', label: 'Gratitude', icon: '🙏' },
+  { id: 'body-scan', label: 'Body', icon: '🫁' },
+];
+
+const MED_CARD_HEIGHT = 102;
+
+// Memoized card — only re-renders when its specific meditation prop changes
+const MeditationCard = memo(function MeditationCard({
+  meditation,
+  onPress,
+}: {
+  meditation: MeditationType;
+  onPress: (m: MeditationType) => void;
+}) {
+  return (
+    <TouchableOpacity
+      style={styles.meditationCard}
+      onPress={() => onPress(meditation)}
+      activeOpacity={0.8}
+    >
+      <View style={styles.cardIcon}>
+        <Text style={styles.cardIconText}>{meditation.icon}</Text>
+      </View>
+      <View style={styles.cardContent}>
+        <Text style={styles.cardTitle}>{meditation.name}</Text>
+        <Text style={styles.cardDescription}>{meditation.description}</Text>
+        <View style={styles.cardMeta}>
+          <Text style={styles.cardDuration}>{meditation.duration} min</Text>
+          <View style={styles.difficultyBadge}>
+            <Text style={styles.difficultyText}>{meditation.difficulty}</Text>
+          </View>
+        </View>
+      </View>
+      <Text style={styles.cardArrow}>›</Text>
+    </TouchableOpacity>
+  );
+});
+
 interface MeditationSessionProps {
   meditation?: MeditationType;
   onComplete?: () => void;
@@ -1022,19 +1068,28 @@ export function MeditationSession({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const categories: { id: MeditationType['category'] | 'all'; label: string; icon: string }[] = [
-    { id: 'all', label: 'All', icon: '✨' },
-    { id: 'mindfulness', label: 'Mindfulness', icon: '🧘' },
-    { id: 'focus', label: 'Focus', icon: '🎯' },
-    { id: 'stress', label: 'Stress', icon: '🌊' },
-    { id: 'sleep', label: 'Sleep', icon: '🌙' },
-    { id: 'gratitude', label: 'Gratitude', icon: '🙏' },
-    { id: 'body-scan', label: 'Body', icon: '🫁' },
-  ];
+  const filteredMeditations = useMemo(
+    () => selectedCategory === 'all'
+      ? MEDITATION_LIBRARY
+      : MEDITATION_LIBRARY.filter(m => m.category === selectedCategory),
+    [selectedCategory]
+  );
 
-  const filteredMeditations = selectedCategory === 'all'
-    ? MEDITATION_LIBRARY
-    : MEDITATION_LIBRARY.filter(m => m.category === selectedCategory);
+  const handleSelectMeditation = useCallback((m: MeditationType) => {
+    setSelectedMeditation(m);
+  }, []);
+
+  const renderMeditationCard = useCallback(({ item }: { item: MeditationType }) => (
+    <MeditationCard meditation={item} onPress={handleSelectMeditation} />
+  ), [handleSelectMeditation]);
+
+  const medKeyExtractor = useCallback((item: MeditationType) => item.id, []);
+
+  const getMedItemLayout = useCallback((_: any, index: number) => ({
+    length: MED_CARD_HEIGHT,
+    offset: MED_CARD_HEIGHT * index,
+    index,
+  }), []);
 
   // Active session view
   if (isPlaying && selectedMeditation && currentStep) {
@@ -1121,7 +1176,7 @@ export function MeditationSession({
           style={styles.categoryScroll}
           contentContainerStyle={styles.categoryRow}
         >
-          {categories.map(cat => (
+          {MEDITATION_CATEGORIES.map(cat => (
             <TouchableOpacity
               key={cat.id}
               style={[
@@ -1143,36 +1198,20 @@ export function MeditationSession({
           ))}
         </ScrollView>
 
-        {/* Meditation cards */}
-        <ScrollView
+        {/* Meditation cards — FlatList for virtualized smooth scroll */}
+        <FlatList
+          data={filteredMeditations}
+          renderItem={renderMeditationCard}
+          keyExtractor={medKeyExtractor}
+          getItemLayout={getMedItemLayout}
           style={styles.libraryScroll}
           contentContainerStyle={styles.libraryContent}
           showsVerticalScrollIndicator={false}
-        >
-          {filteredMeditations.map(meditation => (
-            <TouchableOpacity
-              key={meditation.id}
-              style={styles.meditationCard}
-              onPress={() => setSelectedMeditation(meditation)}
-              activeOpacity={0.8}
-            >
-              <View style={styles.cardIcon}>
-                <Text style={styles.cardIconText}>{meditation.icon}</Text>
-              </View>
-              <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>{meditation.name}</Text>
-                <Text style={styles.cardDescription}>{meditation.description}</Text>
-                <View style={styles.cardMeta}>
-                  <Text style={styles.cardDuration}>{meditation.duration} min</Text>
-                  <View style={styles.difficultyBadge}>
-                    <Text style={styles.difficultyText}>{meditation.difficulty}</Text>
-                  </View>
-                </View>
-              </View>
-              <Text style={styles.cardArrow}>›</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+          removeClippedSubviews={Platform.OS !== 'web'}
+          windowSize={7}
+          maxToRenderPerBatch={10}
+          initialNumToRender={10}
+        />
       </View>
     );
   }
@@ -1180,7 +1219,11 @@ export function MeditationSession({
   // Selected meditation preview
   if (selectedMeditation && !isPlaying) {
     return (
-      <View style={styles.previewContainer}>
+      <ScrollView
+        style={styles.previewScroll}
+        contentContainerStyle={styles.previewContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => setSelectedMeditation(null)}
@@ -1219,7 +1262,7 @@ export function MeditationSession({
         <Text style={styles.tipText}>
           Find a quiet space and get comfortable
         </Text>
-      </View>
+      </ScrollView>
     );
   }
 
@@ -1360,11 +1403,14 @@ const styles = StyleSheet.create({
   },
 
   // Preview
-  previewContainer: {
+  previewScroll: {
     flex: 1,
     backgroundColor: COLORS.bg,
+  },
+  previewContainer: {
     alignItems: 'center',
     padding: SPACING.lg,
+    paddingBottom: SPACING.xl * 2,
   },
   backButton: {
     alignSelf: 'flex-start',

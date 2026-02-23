@@ -20,11 +20,11 @@ const COLORS = {
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
-  pink: '#FF2D55',
+  blue: '#0D7C66',
+  pink: '#E8863A',
   green: '#34C759',
-  orange: '#FF9500',
-  purple: '#5856D6',
+  orange: '#E8863A',
+  purple: '#14A38B',
 };
 
 // Mock data for friends
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F0F0F0',
   },
   leaderboardRowMe: {
-    backgroundColor: '#E5F1FF',
+    backgroundColor: '#E8F5F1',
   },
   leaderboardRank: {
     width: 40,

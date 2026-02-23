@@ -82,7 +82,7 @@ export const WIDGET_TEMPLATES: WidgetTemplate[] = [
     description: 'See your active timer at a glance',
     supportedSizes: ['small', 'medium'],
     previewIcon: '⏱️',
-    accentColor: '#5856D6',
+    accentColor: '#14A38B',
     dataFields: ['isSessionActive', 'remainingSeconds', 'progress'],
   },
   {
@@ -100,7 +100,7 @@ export const WIDGET_TEMPLATES: WidgetTemplate[] = [
     description: 'Keep your streak alive',
     supportedSizes: ['small', 'medium'],
     previewIcon: '🔥',
-    accentColor: '#FF9500',
+    accentColor: '#E8863A',
     dataFields: ['currentStreak', 'longestStreak', 'streakActive'],
   },
   {
@@ -109,7 +109,7 @@ export const WIDGET_TEMPLATES: WidgetTemplate[] = [
     description: 'One tap to start focusing',
     supportedSizes: ['small'],
     previewIcon: '▶️',
-    accentColor: '#007AFF',
+    accentColor: '#0D7C66',
     dataFields: [],
   },
   {

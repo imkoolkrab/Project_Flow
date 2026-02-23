@@ -14,12 +14,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 const COLORS = {
-  bg: '#007AFF',
+  bg: '#0D7C66',
   card: '#FFFFFF',
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
+  blue: '#0D7C66',
   green: '#34C759',
 };
 
@@ -109,7 +109,7 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
           <View style={styles.divider} />
 
           <View style={styles.statItem}>
-            <Ionicons name="flame" size={28} color="#FF9500" />
+            <Ionicons name="flame" size={28} color="#E8863A" />
             <Text style={styles.statValue}>+1</Text>
             <Text style={styles.statLabel}>Streak</Text>
           </View>

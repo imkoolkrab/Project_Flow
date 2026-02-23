@@ -238,7 +238,7 @@ export class AnalyticsEngine {
       totalMinutes += session.duration || 0;
     });
 
-    const colors = ['#007AFF', '#34C759', '#FF9500', '#AF52DE', '#FF2D55', '#5AC8FA'];
+    const colors = ['#0D7C66', '#34C759', '#E8863A', '#AF52DE', '#E8863A', '#14A38B'];
 
     return Object.entries(categories)
       .map(([category, data], index) => ({

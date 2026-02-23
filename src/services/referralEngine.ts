@@ -37,7 +37,7 @@ export enum ReferralStatus {
 }
 
 export interface ReferralReward {
-  type: 'premium_days' | 'xp' | 'lifetime_discount';
+  type: 'premium_days' | 'xp' | 'lifetime_discount' | 'coins';
   value: number;
   description: string;
 }
@@ -87,6 +87,20 @@ const REFERRAL_REWARDS = {
       type: 'premium_days' as const,
       value: 14, // 14-day trial instead of 7
       description: '14-day free trial (instead of 7)',
+    },
+  },
+
+  // Coin rewards for referral-impact bridge (tree planting)
+  coins: {
+    referrer: {
+      type: 'coins' as const,
+      value: 200, // 200 coins ≈ 2 trees
+      description: '200 coins (plant 2 trees)',
+    },
+    referred: {
+      type: 'coins' as const,
+      value: 100, // 100 coins ≈ 1 tree
+      description: '100 coins (plant 1 tree)',
     },
   },
 };

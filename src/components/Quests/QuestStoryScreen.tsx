@@ -330,7 +330,7 @@ function ChapterCard({
               </View>
               {chapter.requirements.sessionsCount && (
                 <View style={styles.requirementBadge}>
-                  <Ionicons name="flame" size={12} color="#FF9500" />
+                  <Ionicons name="flame" size={12} color="#E8863A" />
                   <Text style={styles.requirementText}>
                     {chapter.requirements.sessionsCount} sessions
                   </Text>
@@ -448,7 +448,7 @@ function ChapterDetailModal({
 
           {chapter.requirements.sessionsCount && (
             <View style={styles.objectiveItem}>
-              <View style={[styles.objectiveIcon, { backgroundColor: '#FF9500' }]}>
+              <View style={[styles.objectiveIcon, { backgroundColor: '#E8863A' }]}>
                 <Ionicons name="flame" size={16} color="#FFFFFF" />
               </View>
               <View style={styles.objectiveText}>
@@ -462,7 +462,7 @@ function ChapterDetailModal({
 
           {chapter.requirements.streakDays && (
             <View style={styles.objectiveItem}>
-              <View style={[styles.objectiveIcon, { backgroundColor: '#5856D6' }]}>
+              <View style={[styles.objectiveIcon, { backgroundColor: '#14A38B' }]}>
                 <Ionicons name="calendar" size={16} color="#FFFFFF" />
               </View>
               <View style={styles.objectiveText}>

@@ -53,7 +53,7 @@ export function XPProgressBar({ level, compact = false }: XPProgressBarProps) {
         <View style={styles.progressBarCompact}>
           <Animated.View style={[styles.progressFill, { width: progressWidth }]}>
             <LinearGradient
-              colors={['#007AFF', '#0051D5']}
+              colors={['#0D7C66', '#095C4B']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={StyleSheet.absoluteFill}
@@ -70,7 +70,7 @@ export function XPProgressBar({ level, compact = false }: XPProgressBarProps) {
       <View style={styles.header}>
         <View style={styles.levelBadge}>
           <LinearGradient
-            colors={['#007AFF', '#0051D5']}
+            colors={['#0D7C66', '#095C4B']}
             style={styles.levelBadgeGradient}
           >
             <Ionicons name="trophy" size={24} color="#FFFFFF" />
@@ -100,7 +100,7 @@ export function XPProgressBar({ level, compact = false }: XPProgressBarProps) {
       <View style={styles.progressBar}>
         <Animated.View style={[styles.progressFill, { width: progressWidth }]}>
           <LinearGradient
-            colors={['#007AFF', '#0051D5']}
+            colors={['#0D7C66', '#095C4B']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}

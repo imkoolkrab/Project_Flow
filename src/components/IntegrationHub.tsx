@@ -140,7 +140,7 @@ export const INTEGRATIONS: Integration[] = [
     connected: false,
     premium: true,
     features: ['Daily notes', 'Focus reflections', 'Graph connections', 'Templates'],
-    color: '#7C3AED',
+    color: '#E8863A',
   },
   {
     id: 'linear',
@@ -163,7 +163,7 @@ export const INTEGRATIONS: Integration[] = [
     connected: false,
     premium: false,
     features: ['Mindful minutes', 'Heart rate during focus', 'Sleep correlation', 'Activity reminders'],
-    color: '#FF2D55',
+    color: '#E8863A',
   },
   {
     id: 'google-fit',
