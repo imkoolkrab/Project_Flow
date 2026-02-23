@@ -40,11 +40,11 @@ interface SpaceSelectorProps {
 }
 
 const CATEGORY_CONFIG: Record<SpaceCategory, { name: string; icon: string; color: string }> = {
-  indoor: { name: 'Indoor', icon: 'home', color: '#FF9500' },
+  indoor: { name: 'Indoor', icon: 'home', color: '#E8863A' },
   outdoor: { name: 'Outdoor', icon: 'leaf', color: '#34C759' },
   fantasy: { name: 'Fantasy', icon: 'planet', color: '#AF52DE' },
   minimal: { name: 'Minimal', icon: 'square', color: '#8E8E93' },
-  seasonal: { name: 'Seasonal', icon: 'snow', color: '#5AC8FA' },
+  seasonal: { name: 'Seasonal', icon: 'snow', color: '#14A38B' },
 };
 
 export function SpaceSelector({ onSelectSpace, selectedSpaceId }: SpaceSelectorProps) {
@@ -277,7 +277,7 @@ function SpaceCard({
               <Ionicons
                 name={isFavorite ? 'heart' : 'heart-outline'}
                 size={24}
-                color={isFavorite ? '#FF2D55' : '#FFFFFF'}
+                color={isFavorite ? '#E8863A' : '#FFFFFF'}
               />
             </TouchableOpacity>
 
@@ -320,11 +320,11 @@ function SpaceCard({
             {/* Stats row */}
             <View style={styles.cardStats}>
               <View style={styles.cardStat}>
-                <Ionicons name="flame" size={16} color="#FF9500" />
+                <Ionicons name="flame" size={16} color="#E8863A" />
                 <Text style={styles.cardStatText}>+{space.focusBoost}% focus</Text>
               </View>
               <View style={styles.cardStat}>
-                <Ionicons name="people" size={16} color="#5856D6" />
+                <Ionicons name="people" size={16} color="#14A38B" />
                 <Text style={styles.cardStatText}>{space.popularity}% popular</Text>
               </View>
             </View>

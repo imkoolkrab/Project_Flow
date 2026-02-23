@@ -89,7 +89,7 @@ function TimeSlotCard({ slot, onSelect, isSelected }: TimeSlotCardProps) {
       case 'optimal':
         return { bg: '#34C759', gradient: ['#34C759', '#30D158'] };
       case 'good':
-        return { bg: '#0A84FF', gradient: ['#0A84FF', '#5856D6'] };
+        return { bg: '#0D7C66', gradient: ['#0D7C66', '#14A38B'] };
       case 'available':
         return { bg: '#8E8E93', gradient: ['#8E8E93', '#636366'] };
       default:
@@ -218,7 +218,7 @@ function DayTimeline({ date, events, slots, onSlotSelect, selectedSlotId }: DayT
                           slot.type === 'optimal'
                             ? '#34C759'
                             : slot.type === 'good'
-                            ? '#0A84FF'
+                            ? '#0D7C66'
                             : '#8E8E93',
                       },
                       selectedSlotId === slot.id && styles.timelineSlotSelected,
@@ -267,7 +267,7 @@ interface SuggestionCardProps {
 function SuggestionCard({ suggestion, onAccept }: SuggestionCardProps) {
   const priorityColors = {
     high: '#FF3B30',
-    medium: '#FF9500',
+    medium: '#E8863A',
     low: '#34C759',
   };
 
@@ -300,7 +300,7 @@ function SuggestionCard({ suggestion, onAccept }: SuggestionCardProps) {
                   hour12: true,
                 })}
               </Text>
-              <View style={[styles.suggestionSlotScore, { backgroundColor: slot.type === 'optimal' ? '#34C759' : '#0A84FF' }]}>
+              <View style={[styles.suggestionSlotScore, { backgroundColor: slot.type === 'optimal' ? '#34C759' : '#0D7C66' }]}>
                 <Text style={styles.suggestionSlotScoreText}>{slot.score}%</Text>
               </View>
             </View>
@@ -335,8 +335,8 @@ interface WeeklyHeatmapProps {
 function WeeklyHeatmap({ data, onCellPress }: WeeklyHeatmapProps) {
   const getColor = (value: number) => {
     if (value >= 80) return '#34C759';
-    if (value >= 60) return '#0A84FF';
-    if (value >= 40) return '#5856D6';
+    if (value >= 60) return '#0D7C66';
+    if (value >= 40) return '#14A38B';
     if (value >= 20) return '#AF52DE';
     return 'rgba(255,255,255,0.1)';
   };
@@ -555,7 +555,7 @@ export function SmartSchedulingScreen({ onClose, onScheduleSession }: SmartSched
       startTime: new Date(new Date().setHours(12, 0)),
       endTime: new Date(new Date().setHours(13, 0)),
       isAllDay: false,
-      color: '#FF9500',
+      color: '#E8863A',
     },
   ];
 

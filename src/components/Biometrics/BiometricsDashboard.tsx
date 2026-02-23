@@ -139,13 +139,13 @@ export function BiometricsDashboard({
   const getStressColor = (level: number) => {
     if (level < 30) return '#34C759';
     if (level < 50) return '#FFD60A';
-    if (level < 70) return '#FF9500';
+    if (level < 70) return '#E8863A';
     return '#FF3B30';
   };
 
   const flowBorderColor = flowAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(88, 86, 214, 0)', 'rgba(88, 86, 214, 1)'],
+    outputRange: ['rgba(20, 163, 139, 0)', 'rgba(20, 163, 139, 1)'],
   });
 
   return (
@@ -158,7 +158,7 @@ export function BiometricsDashboard({
       {flowState.inFlow && (
         <Animated.View style={[styles.flowBanner]}>
           <LinearGradient
-            colors={['#5856D6', '#AF52DE']}
+            colors={['#14A38B', '#AF52DE']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.flowGradient}
@@ -259,10 +259,10 @@ export function BiometricsDashboard({
             <View
               style={[
                 styles.metricIcon,
-                { backgroundColor: '#FF9500' + '20' },
+                { backgroundColor: '#E8863A' + '20' },
               ]}
             >
-              <Ionicons name="battery-half" size={20} color="#FF9500" />
+              <Ionicons name="battery-half" size={20} color="#E8863A" />
             </View>
             <Text style={styles.metricTitle}>Energy</Text>
           </View>
@@ -318,7 +318,7 @@ export function BiometricsDashboard({
               <Text style={styles.factorsTitle}>Based on:</Text>
               <View style={styles.factorsRow}>
                 <View style={styles.factorBadge}>
-                  <Ionicons name="moon" size={12} color="#5856D6" />
+                  <Ionicons name="moon" size={12} color="#14A38B" />
                   <Text style={styles.factorText}>
                     Sleep: {Math.round(prediction.factors.sleepQuality)}%
                   </Text>
@@ -330,7 +330,7 @@ export function BiometricsDashboard({
                   </Text>
                 </View>
                 <View style={styles.factorBadge}>
-                  <Ionicons name="sunny" size={12} color="#FF9500" />
+                  <Ionicons name="sunny" size={12} color="#E8863A" />
                   <Text style={styles.factorText}>
                     Time: {Math.round(prediction.factors.timeOfDay)}%
                   </Text>
@@ -349,7 +349,7 @@ export function BiometricsDashboard({
           activeOpacity={0.8}
         >
           <LinearGradient
-            colors={['#FF9500', '#FF6B00']}
+            colors={['#E8863A', '#D67830']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.breakGradient}
@@ -381,7 +381,7 @@ export function BiometricsDashboard({
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionButton}>
-          <View style={[styles.actionIcon, { backgroundColor: '#5856D620' }]}>
+          <View style={[styles.actionIcon, { backgroundColor: '#14A38B20' }]}>
             <Text style={styles.actionEmoji}>📊</Text>
           </View>
           <Text style={styles.actionLabel}>History</Text>
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
   },
   heartRateRight: {},
   hrvBadge: {
-    backgroundColor: '#5856D620',
+    backgroundColor: '#14A38B20',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: RADIUS.md,
@@ -570,12 +570,12 @@ const styles = StyleSheet.create({
   hrvLabel: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#5856D6',
+    color: '#14A38B',
   },
   hrvValue: {
     fontSize: FONT_SIZES.md,
     fontWeight: '700',
-    color: '#5856D6',
+    color: '#14A38B',
   },
   graphContainer: {
     height: 80,

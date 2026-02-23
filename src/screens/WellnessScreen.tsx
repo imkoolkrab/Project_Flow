@@ -54,7 +54,7 @@ interface QuickActivity {
 
 const QUICK_ACTIVITIES: QuickActivity[] = [
   { id: 'quick-breath', name: 'Breathe', duration: '1 min', icon: 'leaf', type: 'breathing', color: BRAND.blue },
-  { id: 'mindful-moment', name: 'Meditate', duration: '3 min', icon: 'flower', type: 'meditation', color: '#5856D6' },
+  { id: 'mindful-moment', name: 'Meditate', duration: '3 min', icon: 'flower', type: 'meditation', color: '#14A38B' },
   { id: 'desk-reset', name: 'Stretch', duration: '5 min', icon: 'body', type: 'yoga', color: BRAND.pink },
 ];
 
@@ -81,7 +81,7 @@ const ACTIVITY_CATEGORIES: ActivityCategory[] = [
     name: 'Meditation',
     description: 'Find inner peace and mental clarity',
     icon: 'flower-outline',
-    color: '#5856D6',
+    color: '#14A38B',
     features: ['Mindfulness', 'Sleep Journey', 'Body Scan'],
   },
   {
@@ -152,7 +152,7 @@ function MentalStateIndicator({ mentalState }: { mentalState: any }) {
   if (!mentalState) return null;
 
   const states = [
-    { key: 'energy', label: 'Energy', value: mentalState.energy, color: '#FF9500', icon: 'flash' as const },
+    { key: 'energy', label: 'Energy', value: mentalState.energy, color: '#E8863A', icon: 'flash' as const },
     { key: 'calm', label: 'Calm', value: 100 - mentalState.stress, color: '#34C759', icon: 'leaf' as const },
     { key: 'focus', label: 'Focus', value: mentalState.focus, color: BRAND.blue, icon: 'eye' as const },
   ];
@@ -350,9 +350,9 @@ export function WellnessScreen() {
             <Text style={styles.sectionLabel}>WHY PRACTICE DAILY</Text>
             <View style={styles.benefitsCard}>
               {[
-                { icon: 'bulb-outline' as const, title: 'Mental Clarity', desc: 'Sharper focus', color: '#FF9500' },
-                { icon: 'heart-outline' as const, title: 'Stress Relief', desc: 'Lower anxiety', color: '#FF2D55' },
-                { icon: 'moon-outline' as const, title: 'Better Sleep', desc: 'Fall asleep faster', color: '#5856D6' },
+                { icon: 'bulb-outline' as const, title: 'Mental Clarity', desc: 'Sharper focus', color: '#E8863A' },
+                { icon: 'heart-outline' as const, title: 'Stress Relief', desc: 'Lower anxiety', color: '#E8863A' },
+                { icon: 'moon-outline' as const, title: 'Better Sleep', desc: 'Fall asleep faster', color: '#14A38B' },
                 { icon: 'flash-outline' as const, title: 'More Energy', desc: 'Natural vitality', color: '#34C759' },
               ].map((benefit) => (
                 <View key={benefit.title} style={styles.benefitItem}>
@@ -372,7 +372,7 @@ export function WellnessScreen() {
               <Text style={styles.statsTitle}>Your Wellness Journey</Text>
               <View style={styles.statsRow}>
                 <View style={styles.statItem}>
-                  <Ionicons name="flame" size={ICON_SIZE.lg} color="#FF9500" />
+                  <Ionicons name="flame" size={ICON_SIZE.lg} color="#E8863A" />
                   <Text style={styles.statValue}>{stats.streak}</Text>
                   <Text style={styles.statLabel}>Day Streak</Text>
                 </View>

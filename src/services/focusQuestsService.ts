@@ -196,7 +196,7 @@ export const STORY_QUESTS: Quest[] = [
     progress: 0,
     prerequisiteQuestIds: [],
     icon: '🌅',
-    accentColor: '#FF9500',
+    accentColor: '#E8863A',
   },
   {
     id: 'deep_dive',
@@ -243,7 +243,7 @@ export const STORY_QUESTS: Quest[] = [
     prerequisiteQuestIds: ['awakening'],
     requiredLevel: 5,
     icon: '🌊',
-    accentColor: '#007AFF',
+    accentColor: '#0D7C66',
   },
   {
     id: 'phoenix_rise',

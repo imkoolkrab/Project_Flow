@@ -46,7 +46,7 @@ export const SOUNDSCAPES: Soundscape[] = [
     icon: '🧠',
     category: 'binaural',
     frequency: '10 Hz Alpha',
-    color: '#8B5CF6',
+    color: '#E8863A',
     duration: 25,
     benefits: ['Enhanced creativity', 'Calm focus', 'Stress reduction'],
   },
@@ -160,7 +160,7 @@ export const SOUNDSCAPES: Soundscape[] = [
     description: 'Chill beats for studying',
     icon: '🎵',
     category: 'music',
-    color: '#EC4899',
+    color: '#0D7C66',
     benefits: ['Mood boost', 'Steady rhythm', 'Background focus'],
   },
   {
@@ -169,7 +169,7 @@ export const SOUNDSCAPES: Soundscape[] = [
     description: 'Soft piano melodies',
     icon: '🎹',
     category: 'music',
-    color: '#A855F7',
+    color: '#F0A868',
     benefits: ['Emotional balance', 'Creative flow', 'Relaxation'],
   },
 ];

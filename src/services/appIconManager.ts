@@ -44,7 +44,7 @@ export const APP_ICONS: AppIcon[] = [
     preview: 'icons/classic-purple.png',
     isPremium: false,
     category: 'classic',
-    colors: ['#9333EA', '#A855F7', '#C084FC'],
+    colors: ['#9333EA', '#F0A868', '#C084FC'],
   },
   {
     id: 'classic-pink',
@@ -53,7 +53,7 @@ export const APP_ICONS: AppIcon[] = [
     preview: 'icons/classic-pink.png',
     isPremium: false,
     category: 'classic',
-    colors: ['#EC4899', '#F472B6', '#FBCFE8'],
+    colors: ['#0D7C66', '#14A38B', '#C5E8E0'],
   },
 
   // Minimal
@@ -93,7 +93,7 @@ export const APP_ICONS: AppIcon[] = [
     preview: 'icons/gradient-sunset.png',
     isPremium: true,
     category: 'gradient',
-    colors: ['#F97316', '#F59E0B', '#EC4899'],
+    colors: ['#F97316', '#F59E0B', '#0D7C66'],
   },
   {
     id: 'gradient-ocean',
@@ -122,7 +122,7 @@ export const APP_ICONS: AppIcon[] = [
     preview: 'icons/seasonal-spring.png',
     isPremium: true,
     category: 'seasonal',
-    colors: ['#F472B6', '#A78BFA', '#34D399'],
+    colors: ['#14A38B', '#F0A868', '#34D399'],
   },
   {
     id: 'seasonal-summer',

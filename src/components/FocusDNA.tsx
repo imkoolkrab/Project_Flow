@@ -109,7 +109,7 @@ const PERSONALITY_CONFIG: Record<FocusPersonality, {
     name: 'Early Bird',
     emoji: '🌅',
     description: 'You capture the magic of morning focus',
-    gradient: ['#FF9500', '#FFCC00', '#FFE066'],
+    gradient: ['#E8863A', '#FFCC00', '#FFE066'],
     traits: ['Disciplined', 'Proactive', 'Energized'],
   },
   steady_eddie: {
@@ -123,21 +123,21 @@ const PERSONALITY_CONFIG: Record<FocusPersonality, {
     name: 'Weekend Warrior',
     emoji: '🔥',
     description: 'You maximize focus when you have freedom',
-    gradient: ['#FF2D55', '#FF6B81', '#FF9AA2'],
+    gradient: ['#E8863A', '#F0A868', '#F5C89A'],
     traits: ['Flexible', 'Passionate', 'Project-focused'],
   },
   deep_diver: {
     name: 'Deep Diver',
     emoji: '🌊',
     description: 'You plunge into hours of uninterrupted flow',
-    gradient: ['#0A84FF', '#5856D6', '#AF52DE'],
+    gradient: ['#0D7C66', '#14A38B', '#AF52DE'],
     traits: ['Immersive', 'Complex thinker', 'Flow state master'],
   },
   multitasker: {
     name: 'Multitasker',
     emoji: '🎪',
     description: 'You thrive with variety and quick switches',
-    gradient: ['#FF9500', '#FF2D55', '#AF52DE'],
+    gradient: ['#E8863A', '#E8863A', '#AF52DE'],
     traits: ['Adaptable', 'Quick thinker', 'Versatile'],
   },
   zen_master: {
@@ -159,7 +159,7 @@ const PERSONALITY_CONFIG: Record<FocusPersonality, {
 const RARITY_CONFIG = {
   common: { color: '#8E8E93', label: 'Common', chance: '60%' },
   uncommon: { color: '#34C759', label: 'Uncommon', chance: '25%' },
-  rare: { color: '#0A84FF', label: 'Rare', chance: '10%' },
+  rare: { color: '#0D7C66', label: 'Rare', chance: '10%' },
   legendary: { color: '#AF52DE', label: 'Legendary', chance: '4%' },
   mythic: { color: '#FFD700', label: 'Mythic', chance: '1%' },
 };
@@ -650,9 +650,9 @@ export function FocusDNAScreen({ profile, onClose, onShare }: FocusDNAScreenProp
   const traits: DNATrait[] = [
     { id: 'consistency', name: 'Consistency', value: profile.consistency, icon: '🎯', color: '#34C759', description: 'How regularly you focus' },
     { id: 'endurance', name: 'Endurance', value: profile.endurance, icon: '💪', color: '#FF6B6B', description: 'Session length strength' },
-    { id: 'resilience', name: 'Resilience', value: profile.resilience, icon: '🛡️', color: '#0A84FF', description: 'Recovery after breaks' },
-    { id: 'momentum', name: 'Momentum', value: profile.momentum, icon: '🚀', color: '#FF9500', description: 'Streak building power' },
-    { id: 'adaptability', name: 'Adaptability', value: profile.adaptability, icon: '🌊', color: '#5856D6', description: 'Flexibility in timing' },
+    { id: 'resilience', name: 'Resilience', value: profile.resilience, icon: '🛡️', color: '#0D7C66', description: 'Recovery after breaks' },
+    { id: 'momentum', name: 'Momentum', value: profile.momentum, icon: '🚀', color: '#E8863A', description: 'Streak building power' },
+    { id: 'adaptability', name: 'Adaptability', value: profile.adaptability, icon: '🌊', color: '#14A38B', description: 'Flexibility in timing' },
     { id: 'depth', name: 'Depth', value: profile.depth, icon: '🌊', color: '#AF52DE', description: 'Deep work ratio' },
   ];
 

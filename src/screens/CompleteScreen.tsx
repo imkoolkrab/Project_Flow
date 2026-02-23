@@ -24,6 +24,15 @@ import { activationEngine } from '../services/activationEngine';
 import { productAnalytics } from '../services/productAnalytics';
 import { challengesAndStreaks } from '../services/challengesAndStreaks';
 import { contextualNotifications } from '../services/contextualNotifications';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { BreakSummaryData } from '../hooks/useBreakSession';
+import { siriIntegrationService } from '../services/siriIntegrationService';
+import { MysteryChestService, MysteryChest as MysteryChestType, ChestReward, CHEST_XP } from '../services/mysteryChestService';
+import { GardenService } from '../services/gardenService';
+import { FocusIdentityService } from '../services/focusIdentityService';
+import { FocusPactService } from '../services/focusPactService';
+import { ChestEarnedOverlay, ChestOpenAnimation } from '../components/MysteryChest';
+import { RealWorldImpactService } from '../services/realWorldImpactService';
 
 interface CompleteScreenProps {
   mode: FocusModeConfig;
@@ -46,6 +55,10 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
   const [newAchievements, setNewAchievements] = useState<Achievement[]>([]);
   const [showAchievements, setShowAchievements] = useState(false);
   const [showWellnessModal, setShowWellnessModal] = useState<'breathing' | 'yoga' | null>(null);
+  const [breakSummary, setBreakSummary] = useState<BreakSummaryData | null>(null);
+  const [earnedChest, setEarnedChest] = useState<MysteryChestType | null>(null);
+  const [showChestEarned, setShowChestEarned] = useState(false);
+  const [showChestOpen, setShowChestOpen] = useState(false);
 
   // AI-powered post-session recommendation
   const {
@@ -73,6 +86,31 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
   }))).current;
 
   useEffect(() => {
+    // Index session for Spotlight search
+    siriIntegrationService.indexSessionForSpotlight({
+      id: `${Date.now()}`,
+      mode: mode.name,
+      duration: mode.duration,
+      completedAt: Date.now(),
+    }).catch(() => {});
+
+    // Water the garden
+    GardenService.waterGarden(mode.duration).catch(() => {});
+
+    // Evaluate focus identity
+    FocusIdentityService.evaluateIdentity(stats.totalSessions + 1).catch(() => {});
+
+    // Update pact progress
+    FocusPactService.addProgress(mode.duration).catch(() => {});
+
+    // Check for mystery chest (variable ratio reward)
+    MysteryChestService.checkAndAwardChest(mode.duration).then((chest) => {
+      if (chest) {
+        setEarnedChest(chest);
+        setTimeout(() => setShowChestEarned(true), 2000); // Show after initial celebration
+      }
+    }).catch(() => {});
+
     // Check for new achievements
     const achievements = checkAchievements(stats);
     const unlocked = achievements.filter(a => a.justUnlocked);
@@ -147,6 +185,18 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
     });
   }, []);
 
+  // Load break summary from the just-completed session (if any)
+  useEffect(() => {
+    AsyncStorage.getItem('last_break_summary')
+      .then((raw) => {
+        if (raw) {
+          setBreakSummary(JSON.parse(raw));
+          AsyncStorage.removeItem('last_break_summary').catch(() => {});
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleMoodSelect = (value: number) => {
     setSelectedMood(value);
   };
@@ -190,6 +240,26 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
 
     // 7. Done!
     onDone();
+  };
+
+  const handleOpenChestNow = (chestId: string) => {
+    setShowChestEarned(false);
+    setShowChestOpen(true);
+  };
+
+  const handleChestRewardsClaimed = async (rewards: ChestReward[]) => {
+    setShowChestOpen(false);
+    // Apply rewards
+    for (const reward of rewards) {
+      if (reward.type === 'coins') {
+        await RealWorldImpactService.addCoins(reward.value).catch(() => {});
+      }
+    }
+    // XP bonus is handled by the gamification engine on next session
+  };
+
+  const handleChestDismiss = () => {
+    setShowChestEarned(false);
   };
 
   const encouragement = getEncouragement(stats.todaySessions, stats.streak, selectedMood);
@@ -358,6 +428,44 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
             </View>
           </View>
 
+          {/* Break Summary */}
+          {breakSummary && breakSummary.breaksTaken > 0 && (
+            <View style={styles.breakSummaryCard}>
+              <Text style={styles.breakSummaryTitle}>Break Summary</Text>
+              <View style={styles.breakSummaryRow}>
+                <View style={styles.breakSummaryStat}>
+                  <Text style={styles.breakSummaryValue}>{breakSummary.breaksTaken}</Text>
+                  <Text style={styles.breakSummaryLabel}>Breaks</Text>
+                </View>
+                <View style={styles.breakSummaryDivider} />
+                <View style={styles.breakSummaryStat}>
+                  <Text style={styles.breakSummaryValue}>
+                    {Math.round(breakSummary.totalBreakTime / 60)}m
+                  </Text>
+                  <Text style={styles.breakSummaryLabel}>Break Time</Text>
+                </View>
+                <View style={styles.breakSummaryDivider} />
+                <View style={styles.breakSummaryStat}>
+                  <Text style={styles.breakSummaryValue}>
+                    {new Set(breakSummary.breakHistory.map((b) => b.type)).size}
+                  </Text>
+                  <Text style={styles.breakSummaryLabel}>Types</Text>
+                </View>
+              </View>
+              {breakSummary.breakHistory.length > 0 && (
+                <View style={styles.breakTypesList}>
+                  {breakSummary.breakHistory.map((entry, i) => (
+                    <View key={i} style={styles.breakTypeTag}>
+                      <Text style={styles.breakTypeTagText}>{entry.type}</Text>
+                      {entry.helpful === true && <Text style={styles.breakTypeTagIcon}>👍</Text>}
+                      {entry.helpful === false && <Text style={styles.breakTypeTagIcon}>👎</Text>}
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
+
           {/* New Achievements */}
           {showAchievements && newAchievements.length > 0 && (
             <View style={styles.achievementSection}>
@@ -435,6 +543,23 @@ export function CompleteScreen({ mode, onDone, onStartAnother }: CompleteScreenP
           />
         </SafeAreaView>
       </Modal>
+
+      {/* Mystery Chest Overlays */}
+      {earnedChest && (
+        <ChestEarnedOverlay
+          chest={earnedChest}
+          visible={showChestEarned}
+          onOpen={handleOpenChestNow}
+          onDismiss={handleChestDismiss}
+        />
+      )}
+      {earnedChest && (
+        <ChestOpenAnimation
+          chest={earnedChest}
+          visible={showChestOpen}
+          onComplete={handleChestRewardsClaimed}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -752,6 +877,72 @@ const styles = StyleSheet.create({
   wellnessActionArrow: {
     fontSize: 16,
     color: BRAND.blue,
+  },
+
+  // Break Summary
+  breakSummaryCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.lg,
+    marginBottom: SPACING.lg,
+    borderWidth: 1,
+    borderColor: `${BRAND.blue}20`,
+  },
+  breakSummaryTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: BRAND.blue,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: SPACING.md,
+    textAlign: 'center',
+  },
+  breakSummaryRow: {
+    flexDirection: 'row',
+    marginBottom: SPACING.sm,
+  },
+  breakSummaryStat: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  breakSummaryValue: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  breakSummaryLabel: {
+    fontSize: 11,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  breakSummaryDivider: {
+    width: 1,
+    backgroundColor: COLORS.divider,
+    marginVertical: SPACING.xs,
+  },
+  breakTypesList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
+  },
+  breakTypeTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: `${BRAND.blue}10`,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.full,
+    gap: 4,
+  },
+  breakTypeTagText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: BRAND.blue,
+    textTransform: 'capitalize',
+  },
+  breakTypeTagIcon: {
+    fontSize: 10,
   },
 
   // Modal

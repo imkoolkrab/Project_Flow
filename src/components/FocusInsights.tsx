@@ -125,7 +125,7 @@ const generateMockInsights = (): AIInsight[] => [
     title: 'Break Optimization',
     description: 'Taking 5-min breaks every 25 min could boost your productivity by 15%.',
     icon: 'bulb',
-    color: '#8B5CF6',
+    color: '#E8863A',
     actionable: true,
     action: 'Enable Smart Breaks',
   },
@@ -197,12 +197,12 @@ const ProductivityChart: React.FC<{ data: DailyData[] }> = ({ data }) => {
       <Svg width={chartWidth} height={chartHeight}>
         <Defs>
           <SvgGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#8B5CF6" stopOpacity="0.4" />
-            <Stop offset="1" stopColor="#8B5CF6" stopOpacity="0" />
+            <Stop offset="0" stopColor="#E8863A" stopOpacity="0.4" />
+            <Stop offset="1" stopColor="#E8863A" stopOpacity="0" />
           </SvgGradient>
           <SvgGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0" stopColor="#6366F1" />
-            <Stop offset="1" stopColor="#A855F7" />
+            <Stop offset="1" stopColor="#F0A868" />
           </SvgGradient>
         </Defs>
 
@@ -232,7 +232,7 @@ const ProductivityChart: React.FC<{ data: DailyData[] }> = ({ data }) => {
             cx={getX(i)}
             cy={getY(d.focusMinutes)}
             r={5}
-            fill="#8B5CF6"
+            fill="#E8863A"
             stroke="#fff"
             strokeWidth={2}
           />
@@ -451,7 +451,7 @@ const MetricsGrid: React.FC<{ metrics: FocusMetrics }> = ({ metrics }) => {
       label: 'Total Focus',
       value: `${Math.floor(metrics.totalMinutes / 60)}h ${metrics.totalMinutes % 60}m`,
       icon: 'time',
-      color: '#8B5CF6',
+      color: '#E8863A',
     },
     {
       label: 'Sessions',
@@ -508,7 +508,7 @@ const PredictivePanel: React.FC<{ predictions: PredictiveData }> = ({ prediction
     <View style={styles.predictiveContainer}>
       <View style={styles.sectionHeader}>
         <View style={styles.sectionIcon}>
-          <Ionicons name="sparkles" size={20} color="#8B5CF6" />
+          <Ionicons name="sparkles" size={20} color="#E8863A" />
         </View>
         <Text style={styles.sectionTitle}>AI Predictions</Text>
       </View>
@@ -536,7 +536,7 @@ const PredictivePanel: React.FC<{ predictions: PredictiveData }> = ({ prediction
           colors={['rgba(139, 92, 246, 0.15)', 'rgba(139, 92, 246, 0.05)']}
           style={styles.predictiveItem}
         >
-          <Ionicons name="timer" size={24} color="#8B5CF6" />
+          <Ionicons name="timer" size={24} color="#E8863A" />
           <Text style={styles.predictiveValue}>{predictions.recommendedSessionLength}m</Text>
           <Text style={styles.predictiveLabel}>Ideal Session</Text>
         </LinearGradient>
@@ -576,7 +576,7 @@ const WeeklySummary: React.FC<{ data: DailyData[] }> = ({ data }) => {
     <View style={styles.weeklySummary}>
       <View style={styles.sectionHeader}>
         <View style={styles.sectionIcon}>
-          <Ionicons name="calendar" size={20} color="#8B5CF6" />
+          <Ionicons name="calendar" size={20} color="#E8863A" />
         </View>
         <Text style={styles.sectionTitle}>This Week</Text>
       </View>
@@ -687,7 +687,7 @@ export const FocusInsightsDashboard: React.FC<{
           strokeWidth={4}
           label="Goal"
           value={`${metrics.weeklyGoalProgress}%`}
-          color="#8B5CF6"
+          color="#E8863A"
         />
       </View>
 
@@ -705,7 +705,7 @@ export const FocusInsightsDashboard: React.FC<{
             <Ionicons
               name={tab.icon as any}
               size={18}
-              color={activeTab === tab.id ? '#8B5CF6' : 'rgba(255,255,255,0.5)'}
+              color={activeTab === tab.id ? '#E8863A' : 'rgba(255,255,255,0.5)'}
             />
             <Text style={[styles.tabLabel, activeTab === tab.id && styles.tabLabelActive]}>
               {tab.label}
@@ -722,7 +722,7 @@ export const FocusInsightsDashboard: React.FC<{
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#8B5CF6"
+            tintColor="#E8863A"
           />
         }
       >
@@ -749,7 +749,7 @@ export const FocusInsightsDashboard: React.FC<{
               <View style={styles.insightsSection}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIcon}>
-                    <Ionicons name="sparkles" size={20} color="#8B5CF6" />
+                    <Ionicons name="sparkles" size={20} color="#E8863A" />
                   </View>
                   <Text style={styles.sectionTitle}>AI Insights</Text>
                 </View>
@@ -826,7 +826,7 @@ export const FocusInsightsDashboard: React.FC<{
                 <View style={styles.distributionBars}>
                   {['Morning', 'Afternoon', 'Evening', 'Night'].map((time, i) => {
                     const values = [35, 45, 15, 5];
-                    const colors = ['#F59E0B', '#10B981', '#8B5CF6', '#6366F1'];
+                    const colors = ['#F59E0B', '#10B981', '#E8863A', '#6366F1'];
                     return (
                       <View key={time} style={styles.distributionItem}>
                         <Text style={styles.distributionLabel}>{time}</Text>
@@ -868,7 +868,7 @@ export const FocusInsightsWidget: React.FC<{
       >
         <View style={styles.widgetHeader}>
           <View style={styles.widgetIcon}>
-            <Ionicons name="analytics" size={20} color="#8B5CF6" />
+            <Ionicons name="analytics" size={20} color="#E8863A" />
           </View>
           <Text style={styles.widgetTitle}>Focus Insights</Text>
           <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.5)" />
@@ -959,7 +959,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.5)',
   },
   tabLabelActive: {
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   scrollView: {
     flex: 1,
@@ -1249,7 +1249,7 @@ const styles = StyleSheet.create({
   },
   focusRatingDescription: {
     fontSize: 13,
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   focusRatingBadge: {
     justifyContent: 'center',

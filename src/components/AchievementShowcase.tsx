@@ -64,9 +64,9 @@ const RARITY_CONFIG: Record<AchievementRarity, {
   },
   rare: {
     name: 'Rare',
-    color: '#0A84FF',
-    gradient: ['#0051D4', '#0A84FF', '#5AC8FA'],
-    glow: 'rgba(10, 132, 255, 0.4)',
+    color: '#0D7C66',
+    gradient: ['#095C4B', '#0D7C66', '#14A38B'],
+    glow: 'rgba(13, 124, 102, 0.4)',
   },
   epic: {
     name: 'Epic',
@@ -77,14 +77,14 @@ const RARITY_CONFIG: Record<AchievementRarity, {
   legendary: {
     name: 'Legendary',
     color: '#FFD700',
-    gradient: ['#FF9500', '#FFD700', '#FFEC8B'],
+    gradient: ['#E8863A', '#FFD700', '#FFEC8B'],
     glow: 'rgba(255, 215, 0, 0.5)',
   },
   mythic: {
     name: 'Mythic',
-    color: '#FF2D55',
-    gradient: ['#FF2D55', '#FF6B81', '#FF9AA2'],
-    glow: 'rgba(255, 45, 85, 0.5)',
+    color: '#E8863A',
+    gradient: ['#E8863A', '#F0A868', '#F5C89A'],
+    glow: 'rgba(232, 134, 58, 0.5)',
   },
 };
 

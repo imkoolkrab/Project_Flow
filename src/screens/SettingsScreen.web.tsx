@@ -14,6 +14,9 @@ import {
   Modal,
   Alert,
   Linking,
+  TextInput,
+  Share,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,6 +25,9 @@ import { ClockPickerModal } from '../components/ClockPickerModal';
 import { CLOCK_STYLES, getClockById } from '../constants/clockStyles';
 import { Logo } from '../components/Logo';
 import { APP_THEMES, applyAppTheme, getAppThemeById } from '../constants/theme';
+import { useNavigation } from '@react-navigation/native';
+import { useCurrentUser } from '../hooks/useCurrentUser';
+import { ROLE_CONFIG } from '../types/user';
 
 const COLORS = {
   bg: '#F2F2F7',
@@ -29,11 +35,11 @@ const COLORS = {
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
-  pink: '#FF2D55',
+  blue: '#0D7C66',
+  pink: '#E8863A',
   success: '#34C759',
-  orange: '#FF9500',
-  purple: '#5856D6',
+  orange: '#E8863A',
+  purple: '#14A38B',
   divider: 'rgba(60, 60, 67, 0.12)',
   overlay: 'rgba(0, 0, 0, 0.4)',
   error: '#FF3B30',
@@ -249,22 +255,16 @@ function RateAppModal({
           {/* Feedback Input */}
           <View style={styles.inputContainer}>
             <Text style={styles.inputLabel}>Tell us more (optional)</Text>
-            <textarea
-              style={{
-                width: '100%',
-                minHeight: 100,
-                padding: 12,
-                borderRadius: 8,
-                borderWidth: 1,
-                borderColor: COLORS.divider,
-                fontSize: 15,
-                fontFamily: 'system-ui',
-                resize: 'vertical',
-              }}
+            <TextInput
+              style={styles.textArea}
+              multiline
+              numberOfLines={4}
               placeholder="What do you love about Flow? What could be better?"
+              placeholderTextColor={COLORS.textTertiary}
               value={feedback}
-              onChange={(e: any) => setFeedback(e.target.value)}
+              onChangeText={setFeedback}
               maxLength={500}
+              textAlignVertical="top"
             />
             <Text style={styles.charCount}>{feedback.length}/500</Text>
           </View>
@@ -354,81 +354,61 @@ function ContactFormModal({
             {/* Name Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Name (optional)</Text>
-              <input
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  borderRadius: 8,
-                  border: `1px solid ${COLORS.divider}`,
-                  fontSize: 15,
-                  fontFamily: 'system-ui',
-                }}
-                type="text"
+              <TextInput
+                style={styles.textInput}
                 placeholder="Your name"
+                placeholderTextColor={COLORS.textTertiary}
                 value={name}
-                onChange={(e: any) => setName(e.target.value)}
+                onChangeText={setName}
+                autoCapitalize="words"
               />
             </View>
 
             {/* Email Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Email *</Text>
-              <input
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  borderRadius: 8,
-                  border: `1px solid ${COLORS.divider}`,
-                  fontSize: 15,
-                  fontFamily: 'system-ui',
-                }}
-                type="email"
+              <TextInput
+                style={styles.textInput}
                 placeholder="your.email@example.com"
+                placeholderTextColor={COLORS.textTertiary}
                 value={email}
-                onChange={(e: any) => setEmail(e.target.value)}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
               />
             </View>
 
-            {/* Subject Dropdown */}
+            {/* Subject Picker */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Subject</Text>
-              <select
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  borderRadius: 8,
-                  border: `1px solid ${COLORS.divider}`,
-                  fontSize: 15,
-                  fontFamily: 'system-ui',
-                  backgroundColor: 'white',
-                }}
-                value={subject}
-                onChange={(e: any) => setSubject(e.target.value)}
-              >
+              <View style={styles.subjectOptions}>
                 {subjectOptions.map((opt) => (
-                  <option key={opt} value={opt}>{opt}</option>
+                  <TouchableOpacity
+                    key={opt}
+                    style={[styles.subjectOption, subject === opt && styles.subjectOptionSelected]}
+                    onPress={() => setSubject(opt)}
+                  >
+                    <Text style={[styles.subjectOptionText, subject === opt && styles.subjectOptionTextSelected]}>
+                      {opt}
+                    </Text>
+                  </TouchableOpacity>
                 ))}
-              </select>
+              </View>
             </View>
 
             {/* Message Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Message *</Text>
-              <textarea
-                style={{
-                  width: '100%',
-                  minHeight: 120,
-                  padding: 12,
-                  borderRadius: 8,
-                  border: `1px solid ${COLORS.divider}`,
-                  fontSize: 15,
-                  fontFamily: 'system-ui',
-                  resize: 'vertical',
-                }}
+              <TextInput
+                style={styles.textArea}
+                multiline
+                numberOfLines={5}
                 placeholder="How can we help you?"
+                placeholderTextColor={COLORS.textTertiary}
                 value={message}
-                onChange={(e: any) => setMessage(e.target.value)}
+                onChangeText={setMessage}
                 maxLength={1000}
+                textAlignVertical="top"
               />
               <Text style={styles.charCount}>{message.length}/1000</Text>
             </View>
@@ -449,7 +429,13 @@ function ContactFormModal({
   );
 }
 
-export function SettingsScreen() {
+interface SettingsScreenProps {
+  onSignOut?: () => void;
+}
+
+export function SettingsScreen({ onSignOut }: SettingsScreenProps = {}) {
+  const navigation = useNavigation();
+  const { user, role, isAdmin, isDeveloper } = useCurrentUser();
   const [clockId, setClockId] = useStore<string>('selectedClock', 'swiss-railway');
   const [soundEnabled, setSoundEnabled] = useStore<boolean>('soundEnabled', true);
   const [hapticsEnabled, setHapticsEnabled] = useStore<boolean>('hapticsEnabled', true);
@@ -476,6 +462,36 @@ export function SettingsScreen() {
 
   const selectedClock = getClockById(clockId);
 
+  // Account info
+  const [accountName, setAccountName] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
+  const [accountColor, setAccountColor] = useState('#0D7C66');
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [name, email, color] = await Promise.all([
+          AsyncStorage.getItem('flow_userDisplayName'),
+          AsyncStorage.getItem('flow_userEmail'),
+          AsyncStorage.getItem('flow_userAvatarColor'),
+        ]);
+        if (name) setAccountName(name);
+        if (email) setAccountEmail(email);
+        if (color) setAccountColor(color);
+        if (!name) {
+          const legacyName = await AsyncStorage.getItem('flow_userName');
+          if (legacyName) setAccountName(legacyName);
+        }
+      } catch {}
+    })();
+  }, []);
+
+  const handleSignOut = () => {
+    if (typeof window !== 'undefined' && window.confirm('Sign out? Your data will be preserved.')) {
+      onSignOut?.();
+    }
+  };
+
   const handleExportData = async () => {
     try {
       const keys = await AsyncStorage.getAllKeys();
@@ -494,18 +510,24 @@ export function SettingsScreen() {
       });
 
       const jsonString = JSON.stringify(data, null, 2);
-      const blob = new Blob([jsonString], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
 
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `flow-data-${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      Alert.alert('Success', 'Your data has been exported successfully!');
+      if (Platform.OS === 'web') {
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `flow-data-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        Alert.alert('Success', 'Your data has been exported successfully!');
+      } else {
+        await Share.share({
+          title: `flow-data-${new Date().toISOString().split('T')[0]}.json`,
+          message: jsonString,
+        });
+      }
     } catch (error) {
       Alert.alert('Error', 'Failed to export data. Please try again.');
       console.error('Export error:', error);
@@ -541,6 +563,76 @@ export function SettingsScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Settings</Text>
+
+      {/* Account */}
+      <Text style={styles.sectionTitle}>Account</Text>
+      <View style={styles.section}>
+        <View style={[styles.settingItem, { gap: 12 }]}>
+          <View style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: accountColor,
+            alignItems: 'center' as const,
+            justifyContent: 'center' as const,
+          }}>
+            <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '700' as const }}>
+              {(accountName || '?').charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 }}>
+              <Text style={styles.settingTitle}>{accountName || 'User'}</Text>
+              {role && ROLE_CONFIG[role] && (
+                <View style={{
+                  backgroundColor: ROLE_CONFIG[role].color + '18',
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                  borderRadius: 10,
+                  flexDirection: 'row' as const,
+                  alignItems: 'center' as const,
+                  gap: 4,
+                }}>
+                  <Ionicons
+                    name={ROLE_CONFIG[role].icon as any}
+                    size={11}
+                    color={ROLE_CONFIG[role].color}
+                  />
+                  <Text style={{
+                    fontSize: 11,
+                    fontWeight: '600' as const,
+                    color: ROLE_CONFIG[role].color,
+                  }}>
+                    {ROLE_CONFIG[role].label}
+                  </Text>
+                </View>
+              )}
+            </View>
+            {accountEmail ? <Text style={styles.settingSubtitle}>{accountEmail}</Text> : null}
+          </View>
+        </View>
+        {(isAdmin || isDeveloper) && (
+          <>
+            <View style={styles.divider} />
+            <SettingItem
+              icon="shield"
+              iconColor="#E8863A"
+              title="Admin Dashboard"
+              subtitle={isAdmin ? 'Manage users and view analytics' : 'View user analytics'}
+              onPress={() => navigation.navigate('AdminDashboard' as never)}
+            />
+          </>
+        )}
+        <View style={styles.divider} />
+        <SettingItem
+          icon="log-out"
+          iconColor={COLORS.error}
+          title="Sign Out"
+          subtitle="Your data will be preserved"
+          onPress={handleSignOut}
+          danger
+        />
+      </View>
 
       {/* Timer Settings */}
       <Text style={styles.sectionTitle}>Timer</Text>
@@ -907,7 +999,7 @@ const styles = StyleSheet.create({
   aboutTitle: {
     fontSize: 32,
     fontWeight: '700',
-    color: '#C44D92',
+    color: '#0D7C66',
     marginTop: 16,
     letterSpacing: 1,
     textTransform: 'lowercase',
@@ -915,7 +1007,7 @@ const styles = StyleSheet.create({
   aboutTagline: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#E880C0',
+    color: '#14A38B',
     letterSpacing: 3,
     textTransform: 'lowercase',
     opacity: 0.9,
@@ -968,7 +1060,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   brandText: {
-    color: '#C44D92',
+    color: '#0D7C66',
     textTransform: 'lowercase',
     letterSpacing: 0.5,
   },
@@ -1035,5 +1127,54 @@ const styles = StyleSheet.create({
   },
   starButton: {
     padding: 4,
+  },
+  // Text inputs (replaces HTML input/textarea)
+  textInput: {
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: COLORS.textPrimary,
+    backgroundColor: COLORS.bg,
+  },
+  textArea: {
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: COLORS.textPrimary,
+    backgroundColor: COLORS.bg,
+    minHeight: 100,
+    textAlignVertical: 'top',
+  },
+  // Subject picker (replaces HTML select)
+  subjectOptions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  subjectOption: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    backgroundColor: COLORS.bg,
+  },
+  subjectOptionSelected: {
+    backgroundColor: COLORS.blue + '15',
+    borderColor: COLORS.blue,
+  },
+  subjectOptionText: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+  },
+  subjectOptionTextSelected: {
+    color: COLORS.blue,
+    fontWeight: '600',
   },
 });

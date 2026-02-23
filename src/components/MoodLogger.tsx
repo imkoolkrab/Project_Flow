@@ -25,8 +25,8 @@ interface MoodLoggerProps {
 
 const MOODS: { type: MoodType; emoji: string; label: string; color: string }[] = [
   { type: 'amazing', emoji: '😄', label: 'Amazing', color: '#34C759' },
-  { type: 'good', emoji: '🙂', label: 'Good', color: '#007AFF' },
-  { type: 'okay', emoji: '😐', label: 'Okay', color: '#FF9500' },
+  { type: 'good', emoji: '🙂', label: 'Good', color: '#0D7C66' },
+  { type: 'okay', emoji: '😐', label: 'Okay', color: '#E8863A' },
   { type: 'bad', emoji: '😕', label: 'Bad', color: '#FF3B30' },
   { type: 'terrible', emoji: '😞', label: 'Terrible', color: '#8E8E93' },
 ];

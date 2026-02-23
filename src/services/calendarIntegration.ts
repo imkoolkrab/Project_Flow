@@ -81,7 +81,7 @@ export class CalendarIntegration {
 
       const newCalendarId = await Calendar.createCalendarAsync({
         title: this.FLOW_CALENDAR_NAME,
-        color: '#007AFF',
+        color: '#0D7C66',
         entityType: Calendar.EntityTypes.EVENT,
         sourceId: defaultCalendar.source.id,
         source: defaultCalendar.source,

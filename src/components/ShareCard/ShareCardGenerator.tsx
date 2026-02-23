@@ -239,7 +239,7 @@ export function ShareCardGenerator({
             disabled={isSharing}
           >
             <LinearGradient
-              colors={['#5856D6', '#AF52DE']}
+              colors={['#14A38B', '#AF52DE']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.shareGradient}
@@ -379,8 +379,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   platformButtonSelected: {
-    borderColor: '#5856D6',
-    backgroundColor: 'rgba(88,86,214,0.15)',
+    borderColor: '#14A38B',
+    backgroundColor: 'rgba(20,163,139,0.15)',
   },
   platformIcon: {
     width: 48,

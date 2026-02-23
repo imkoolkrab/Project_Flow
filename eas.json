@@ -28,8 +28,7 @@
       },
       "env": {
         "APP_ENV": "preview"
-      },
-      "channel": "preview"
+      }
     },
     "production": {
       "distribution": "store",

@@ -175,7 +175,7 @@ const DIFFICULTY_CONFIG = {
   easy: { color: '#22C55E', label: 'Easy', multiplier: 1 },
   medium: { color: '#F59E0B', label: 'Medium', multiplier: 1.5 },
   hard: { color: '#EF4444', label: 'Hard', multiplier: 2 },
-  extreme: { color: '#8B5CF6', label: 'Extreme', multiplier: 3 },
+  extreme: { color: '#E8863A', label: 'Extreme', multiplier: 3 },
 };
 
 // Tier colors

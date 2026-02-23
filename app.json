@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#EC4899"
+      "backgroundColor": "#0D7C66"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -55,7 +55,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#EC4899"
+        "backgroundColor": "#0D7C66"
       },
       "package": "com.flowapp.focustimer",
       "versionCode": 1,
@@ -77,18 +77,20 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
-      "name": "Flow - Focus Timer & Wellness",
+      "name": "Flow - Focus Timer & Deep Work",
       "shortName": "Flow",
-      "description": "Premium focus timer with Pomodoro technique, meditation, and wellness features.",
-      "themeColor": "#EC4899",
+      "description": "ADHD-friendly focus timer with Pomodoro, deep work, meditation, breathing exercises, and body doubling. Build better focus habits with AI coaching and real-world impact.",
+      "themeColor": "#0D7C66",
       "backgroundColor": "#FFFFFF"
     },
     "plugins": [
+      "./plugins/withLiveActivity",
+      "./plugins/withSiriIntents",
       "expo-localization",
       [
         "expo-notifications",
         {
-          "color": "#EC4899"
+          "color": "#0D7C66"
         }
       ],
       [
@@ -96,7 +98,9 @@
         {
           "userTrackingPermission": "This identifier will be used to deliver personalized productivity insights based on your focus patterns."
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-font"
     ],
     "extra": {
       "privacyPolicyUrl": "https://flowapp.com/privacy",
@@ -112,7 +116,7 @@
       "android",
       "web"
     ],
-    "primaryColor": "#EC4899",
+    "primaryColor": "#0D7C66",
     "owner": "panchalp"
   }
 }

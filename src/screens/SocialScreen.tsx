@@ -35,6 +35,15 @@ import {
   FONT_SIZES,
   LAYOUT,
 } from '../constants/theme';
+import {
+  FocusRoomsService,
+  FocusRoom,
+  CreateRoomParams,
+  RoomType,
+} from '../services/focusRoomsService';
+import { FocusRoomLobby } from '../components/FocusRoomLobby';
+import { RoomMatchmaker } from '../components/RoomMatchmaker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width } = Dimensions.get('window');
 
@@ -173,8 +182,8 @@ const MOCK_CHALLENGES: Challenge[] = [
 const StatusIndicator: React.FC<{ status: User['status']; size?: number }> = ({ status, size = 12 }) => {
   const statusColors = {
     focusing: '#34C759',
-    online: '#007AFF',
-    break: '#FF9500',
+    online: '#0D7C66',
+    break: '#E8863A',
     offline: '#8E8E93',
   };
 
@@ -266,10 +275,10 @@ const PartyCard: React.FC<PartyCardProps> = ({ party, onJoin }) => {
   };
 
   const themeColors: Record<string, string[]> = {
-    productivity: ['#007AFF', '#5856D6'],
-    work: ['#FF9500', '#FF3B30'],
+    productivity: ['#0D7C66', '#14A38B'],
+    work: ['#E8863A', '#FF3B30'],
     study: ['#34C759', '#30D158'],
-    creative: ['#FF2D55', '#AF52DE'],
+    creative: ['#E8863A', '#AF52DE'],
   };
 
   const colors = themeColors[party.theme] || themeColors.productivity;
@@ -360,11 +369,11 @@ const PartnerCard: React.FC<PartnerCardProps> = ({ partner, onMessage, onNudge }
         <Text style={styles.partnerName}>{partner.name}</Text>
         <View style={styles.partnerStats}>
           <View style={styles.partnerStat}>
-            <Ionicons name="flame" size={14} color="#FF9500" />
+            <Ionicons name="flame" size={14} color="#E8863A" />
             <Text style={styles.partnerStatText}>{partner.streak} day streak</Text>
           </View>
           <View style={styles.partnerStat}>
-            <Ionicons name="time-outline" size={14} color="#007AFF" />
+            <Ionicons name="time-outline" size={14} color="#0D7C66" />
             <Text style={styles.partnerStatText}>{partner.todayMinutes}m today</Text>
           </View>
         </View>
@@ -502,6 +511,49 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ users, metric }) => {
 };
 
 // ============================================
+// FOCUS ROOM CARD
+// ============================================
+
+interface RoomCardProps {
+  room: FocusRoom;
+  onJoin: () => void;
+}
+
+const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
+  const activeCount = room.participants.filter((p) => p.isActive).length;
+  const typeIcon = room.type === 'private' ? '🔒' : room.type === 'matched' ? '🎯' : '🌐';
+
+  return (
+    <View style={styles.roomCard}>
+      <View style={styles.roomCardHeader}>
+        <Text style={styles.roomCardName}>{room.name}</Text>
+        <Text style={styles.roomCardType}>{typeIcon}</Text>
+      </View>
+      <View style={styles.roomCardMeta}>
+        <Text style={styles.roomCardMetaText}>{room.focusMode}</Text>
+        <Text style={styles.roomCardDot}>·</Text>
+        <Text style={styles.roomCardMetaText}>{room.durationMinutes} min</Text>
+        <Text style={styles.roomCardDot}>·</Text>
+        <Text style={styles.roomCardMetaText}>{activeCount}/{room.maxParticipants}</Text>
+      </View>
+      <View style={styles.roomCardFooter}>
+        <View style={styles.roomCardAvatars}>
+          {room.participants.filter((p) => p.isActive).slice(0, 4).map((p, idx) => (
+            <View key={p.id} style={[styles.roomCardAvatar, { marginLeft: idx > 0 ? -8 : 0 }]}>
+              <Text style={styles.roomCardAvatarEmoji}>{p.avatar}</Text>
+            </View>
+          ))}
+        </View>
+        <TouchableOpacity style={styles.roomJoinButton} onPress={onJoin}>
+          <Text style={styles.roomJoinText}>Join</Text>
+          <Ionicons name="arrow-forward" size={14} color="#fff" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+// ============================================
 // CREATE PARTY MODAL
 // ============================================
 
@@ -619,52 +671,226 @@ const CreatePartyModal: React.FC<CreatePartyModalProps> = ({ visible, onClose, o
 // MAIN SOCIAL SCREEN
 // ============================================
 
-type TabType = 'parties' | 'partners' | 'leaderboard' | 'challenges';
+type TabType = 'rooms' | 'partners' | 'leaderboard' | 'challenges';
 
 export function SocialScreen() {
-  const [activeTab, setActiveTab] = useState<TabType>('parties');
+  const [activeTab, setActiveTab] = useState<TabType>('rooms');
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [leaderboardMetric, setLeaderboardMetric] = useState<'streak' | 'todayMinutes' | 'level'>('streak');
 
+  // Focus Rooms state
+  const [focusRooms, setFocusRooms] = useState<FocusRoom[]>([]);
+  const [activeRoom, setActiveRoom] = useState<FocusRoom | null>(null);
+  const [showLobby, setShowLobby] = useState(false);
+  const [showMatchmaker, setShowMatchmaker] = useState(false);
+  const [localUserId, setLocalUserId] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+
+  // Load rooms and user ID on mount
+  useEffect(() => {
+    loadRooms();
+    loadUserId();
+  }, []);
+
+  const loadUserId = async () => {
+    let userId = await AsyncStorage.getItem('user_id');
+    if (!userId) {
+      userId = `user_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      await AsyncStorage.setItem('user_id', userId);
+    }
+    setLocalUserId(userId);
+  };
+
+  const loadRooms = async () => {
+    try {
+      const [publicRooms, active] = await Promise.all([
+        FocusRoomsService.getPublicRooms(),
+        FocusRoomsService.getActiveRoom(),
+      ]);
+      setFocusRooms(publicRooms);
+      if (active && active.status !== 'completed' && active.status !== 'cancelled') {
+        setActiveRoom(active);
+      }
+    } catch {
+      // fallback
+    }
+  };
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await loadRooms();
     setRefreshing(false);
   }, []);
+
+  const handleCreateRoom = async (params: Partial<FocusParty>) => {
+    if (!localUserId) return;
+    try {
+      const room = await FocusRoomsService.createRoom(
+        {
+          name: params.name || 'Focus Room',
+          type: (params.isLocked ? 'private' : 'public') as RoomType,
+          focusMode: 'general',
+          durationMinutes: params.duration || 25,
+          maxParticipants: params.maxParticipants || 6,
+        },
+        localUserId,
+      );
+      setActiveRoom(room);
+      setShowLobby(true);
+      await loadRooms();
+    } catch {
+      console.log('Failed to create room');
+    }
+  };
+
+  const handleJoinRoom = async (roomId: string) => {
+    if (!localUserId) return;
+    try {
+      const room = await FocusRoomsService.joinRoom(roomId, localUserId, 'You');
+      if (room) {
+        setActiveRoom(room);
+        setShowLobby(true);
+      }
+    } catch {
+      console.log('Failed to join room');
+    }
+  };
+
+  const handleJoinByInvite = async () => {
+    if (!inviteCode.trim() || !localUserId) return;
+    try {
+      const room = await FocusRoomsService.joinByInviteCode(inviteCode.trim(), localUserId, 'You');
+      if (room) {
+        setActiveRoom(room);
+        setShowLobby(true);
+        setInviteCode('');
+      }
+    } catch {
+      console.log('Invalid invite code');
+    }
+  };
+
+  const handleMatchedRoom = async (room: FocusRoom) => {
+    setActiveRoom(room);
+    setShowMatchmaker(false);
+    setShowLobby(true);
+    await loadRooms();
+  };
+
+  const handleStartRoom = async () => {
+    if (!activeRoom) return;
+    try {
+      const started = await FocusRoomsService.startRoom(activeRoom.id);
+      if (started) setActiveRoom(started);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleLeaveRoom = async () => {
+    if (!activeRoom || !localUserId) return;
+    await FocusRoomsService.leaveRoom(activeRoom.id, localUserId);
+    setActiveRoom(null);
+    setShowLobby(false);
+    await loadRooms();
+  };
 
   const partners = MOCK_USERS.filter((u) => u.isPartner);
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case 'parties':
+      case 'rooms':
         return (
           <View style={styles.tabContent}>
-            {/* Create Party Button */}
+            {/* Auto-Match Button */}
             <TouchableOpacity
               style={styles.createPartyButton}
-              onPress={() => setShowCreateModal(true)}
+              onPress={() => setShowMatchmaker(true)}
             >
               <LinearGradient
-                colors={[BRAND.blue, BRAND.purple]}
+                colors={[BRAND.blue, BRAND.blueLight]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.createPartyGradient}
               >
-                <Ionicons name="add-circle-outline" size={24} color="#fff" />
-                <Text style={styles.createPartyText}>Create Focus Party</Text>
+                <Ionicons name="people-outline" size={24} color="#fff" />
+                <Text style={styles.createPartyText}>Find Co-focusers</Text>
               </LinearGradient>
             </TouchableOpacity>
 
-            {/* Active Parties */}
-            <Text style={styles.sectionTitle}>Active Parties</Text>
-            {MOCK_PARTIES.map((party) => (
-              <PartyCard
-                key={party.id}
-                party={party}
-                onJoin={() => console.log('Join party:', party.id)}
-              />
-            ))}
+            {/* Create Room + Join by Code Row */}
+            <View style={styles.roomActionRow}>
+              <TouchableOpacity
+                style={styles.roomActionButton}
+                onPress={() => setShowCreateModal(true)}
+              >
+                <Ionicons name="add-circle-outline" size={20} color={BRAND.blue} />
+                <Text style={styles.roomActionText}>Create Room</Text>
+              </TouchableOpacity>
+              <View style={styles.inviteCodeInput}>
+                <TextInput
+                  style={styles.inviteCodeField}
+                  value={inviteCode}
+                  onChangeText={setInviteCode}
+                  placeholder="Invite code"
+                  placeholderTextColor={COLORS.textTertiary}
+                  autoCapitalize="characters"
+                  maxLength={6}
+                />
+                <TouchableOpacity
+                  style={[styles.inviteJoinBtn, !inviteCode.trim() && { opacity: 0.4 }]}
+                  onPress={handleJoinByInvite}
+                  disabled={!inviteCode.trim()}
+                >
+                  <Text style={styles.inviteJoinText}>Join</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Active Room Banner */}
+            {activeRoom && (activeRoom.status === 'waiting' || activeRoom.status === 'active') && (
+              <TouchableOpacity style={styles.activeRoomBanner} onPress={() => setShowLobby(true)}>
+                <View style={styles.activeRoomDot} />
+                <View style={styles.activeRoomInfo}>
+                  <Text style={styles.activeRoomName}>{activeRoom.name}</Text>
+                  <Text style={styles.activeRoomMeta}>
+                    {activeRoom.participants.filter((p) => p.isActive).length} participants · {activeRoom.status}
+                  </Text>
+                </View>
+                <Text style={styles.activeRoomArrow}>→</Text>
+              </TouchableOpacity>
+            )}
+
+            {/* Public Rooms */}
+            <Text style={styles.sectionTitle}>Available Focus Rooms</Text>
+            {focusRooms.length > 0 ? (
+              focusRooms.map((room) => (
+                <RoomCard key={room.id} room={room} onJoin={() => handleJoinRoom(room.id)} />
+              ))
+            ) : (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyEmoji}>🏠</Text>
+                <Text style={styles.emptyTitle}>No rooms available</Text>
+                <Text style={styles.emptyText}>
+                  Create a room or use "Find Co-focusers" to get matched automatically!
+                </Text>
+              </View>
+            )}
+
+            {/* Legacy Parties (kept for backwards compat) */}
+            {MOCK_PARTIES.length > 0 && (
+              <>
+                <Text style={styles.sectionTitle}>Featured Sessions</Text>
+                {MOCK_PARTIES.map((party) => (
+                  <PartyCard
+                    key={party.id}
+                    party={party}
+                    onJoin={() => console.log('Join party:', party.id)}
+                  />
+                ))}
+              </>
+            )}
           </View>
         );
 
@@ -755,17 +981,25 @@ export function SocialScreen() {
 
       {/* Tabs */}
       <View style={styles.tabs}>
-        {(['parties', 'partners', 'leaderboard', 'challenges'] as const).map((tab) => (
-          <TouchableOpacity
-            key={tab}
-            style={[styles.tab, activeTab === tab && styles.tabActive]}
-            onPress={() => setActiveTab(tab)}
-          >
-            <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        {(['rooms', 'partners', 'leaderboard', 'challenges'] as const).map((tab) => {
+          const labels: Record<TabType, string> = {
+            rooms: 'Rooms',
+            partners: 'Partners',
+            leaderboard: 'Leaderboard',
+            challenges: 'Challenges',
+          };
+          return (
+            <TouchableOpacity
+              key={tab}
+              style={[styles.tab, activeTab === tab && styles.tabActive]}
+              onPress={() => setActiveTab(tab)}
+            >
+              <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                {labels[tab]}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Content */}
@@ -780,11 +1014,32 @@ export function SocialScreen() {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* Create Party Modal */}
+      {/* Create Party Modal (creates a room now) */}
       <CreatePartyModal
         visible={showCreateModal}
         onClose={() => setShowCreateModal(false)}
-        onCreate={(party) => console.log('Create party:', party)}
+        onCreate={handleCreateRoom}
+      />
+
+      {/* Focus Room Lobby */}
+      {activeRoom && (
+        <FocusRoomLobby
+          visible={showLobby}
+          room={activeRoom}
+          isHost={activeRoom.hostId === localUserId}
+          onStart={handleStartRoom}
+          onLeave={handleLeaveRoom}
+          onClose={() => setShowLobby(false)}
+        />
+      )}
+
+      {/* Room Matchmaker */}
+      <RoomMatchmaker
+        visible={showMatchmaker}
+        userId={localUserId}
+        displayName="You"
+        onMatched={handleMatchedRoom}
+        onClose={() => setShowMatchmaker(false)}
       />
     </SafeAreaView>
   );
@@ -1393,6 +1648,173 @@ const styles = StyleSheet.create({
   },
   toggleKnobOn: {
     alignSelf: 'flex-end',
+  },
+
+  // Focus Room Card
+  roomCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.sm,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  roomCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  roomCardName: {
+    fontSize: FONT_SIZES.md,
+    fontWeight: '600',
+    color: COLORS.text,
+    flex: 1,
+  },
+  roomCardType: {
+    fontSize: 16,
+  },
+  roomCardMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: SPACING.sm,
+  },
+  roomCardMetaText: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+  },
+  roomCardDot: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textTertiary,
+  },
+  roomCardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  roomCardAvatars: {
+    flexDirection: 'row',
+  },
+  roomCardAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: COLORS.card,
+  },
+  roomCardAvatarEmoji: {
+    fontSize: 14,
+  },
+  roomJoinButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: BRAND.blue,
+    paddingVertical: 6,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.full,
+    gap: 4,
+  },
+  roomJoinText: {
+    fontSize: FONT_SIZES.sm,
+    fontWeight: '600',
+    color: '#fff',
+  },
+
+  // Room Action Row
+  roomActionRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+    marginBottom: SPACING.md,
+  },
+  roomActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: BRAND.blue + '15',
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderWidth: 1,
+    borderColor: BRAND.blue + '30',
+    borderStyle: 'dashed',
+    gap: 6,
+  },
+  roomActionText: {
+    fontSize: FONT_SIZES.sm,
+    fontWeight: '600',
+    color: BRAND.blue,
+  },
+  inviteCodeInput: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    overflow: 'hidden',
+  },
+  inviteCodeField: {
+    flex: 1,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+    fontSize: FONT_SIZES.sm,
+    fontWeight: '600',
+    color: COLORS.text,
+    letterSpacing: 1,
+  },
+  inviteJoinBtn: {
+    backgroundColor: BRAND.blue,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+  },
+  inviteJoinText: {
+    fontSize: FONT_SIZES.sm,
+    fontWeight: '600',
+    color: '#fff',
+  },
+
+  // Active Room Banner
+  activeRoomBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: BRAND.blue + '10',
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: BRAND.blue + '20',
+  },
+  activeRoomDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#34C759',
+    marginRight: SPACING.sm,
+  },
+  activeRoomInfo: {
+    flex: 1,
+  },
+  activeRoomName: {
+    fontSize: FONT_SIZES.md,
+    fontWeight: '600',
+    color: BRAND.blue,
+  },
+  activeRoomMeta: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  activeRoomArrow: {
+    fontSize: FONT_SIZES.lg,
+    color: BRAND.blue,
   },
 });
 

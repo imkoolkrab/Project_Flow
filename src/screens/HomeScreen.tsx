@@ -1,14 +1,14 @@
 /**
- * HomeScreen - Premium iOS Design
+ * HomeScreen - Clean, Professional Focus Timer
  *
- * Apple HIG compliant with:
- * - SF Symbols style icons (Ionicons)
- * - Proper typography hierarchy
- * - iOS-standard spacing and touch targets
- * - Smooth animations
+ * Redesigned with FAANG-level UX principles:
+ * - Clear visual hierarchy with one primary CTA
+ * - Generous whitespace and consistent spacing
+ * - Card-based sections with proper grouping
+ * - Above-the-fold: greeting, clock, duration, start button
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -25,7 +25,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  COLORS,
   SPACING,
   RADIUS,
   BRAND,
@@ -34,6 +33,7 @@ import {
   SHADOWS,
   FONT_SIZES,
   ICON_SIZE,
+  ThemeColors,
 } from '../constants/theme';
 import {
   LiveClock,
@@ -59,9 +59,40 @@ import { useAI, useSmartSchedule } from '../hooks/useAI';
 import { featureGating, UpgradeTrigger } from '../services/featureGating';
 import { productAnalytics } from '../services/productAnalytics';
 import { challengesAndStreaks } from '../services/challengesAndStreaks';
+import { StreakProtectionService, StreakRiskResult } from '../services/streakProtectionService';
+import { StreakAtRiskModal } from '../components/StreakAtRiskModal';
 import { PaywallScreen } from './PaywallScreen';
+import { useThemeColors } from '../contexts/ThemeContext';
+import {
+  flowChallengeService,
+  FlowChallengeMission,
+  FlowChallengeProgress,
+} from '../services/flowChallengeService';
+import { FlowChallengeDailyPrompt } from '../components/FlowChallengeDailyPrompt';
+import { ChestInventoryRow, ChestOpenAnimation } from '../components/MysteryChest';
+import {
+  MysteryChest as MysteryChestType,
+  ChestReward,
+} from '../services/mysteryChestService';
+import { StreakInsuranceUpsell, StreakInsuranceBadge } from '../components/StreakInsuranceCard';
+import { ContextualTriggerBanner } from '../components/ContextualTriggerBanner';
+import {
+  ContextualTriggerService,
+  ContextualTrigger,
+} from '../services/contextualTriggerService';
+import { GardenCompact, DyingPlantAlert } from '../components/GardenView';
+import { GardenService, GardenPlant } from '../services/gardenService';
+import { ExpiringChallengeCard, ExpiringChallenge } from '../components/ExpiringChallengeCard';
+import { IdentityHeaderBadge } from '../components/FocusIdentityBadge';
+import { ActivePactWidget, CreatePactModal } from '../components/FocusPactCard';
+import { IntentionPromptModal, IntentionWidget } from '../components/MorningIntentionModal';
+import { MorningRitualService, MorningIntention } from '../services/morningRitualService';
+import { LiveFeedBanner } from '../components/LiveFocusFeed';
+import { BuddyComparisonWidget } from '../components/BuddyComparisonWidget';
+import { ResurrectionScreenModal } from '../components/ResurrectionScreen';
+import { ResurrectionService, ResurrectionBonus } from '../services/resurrectionService';
 
-const CLOCK_SIZE = Math.min(LAYOUT.screenWidth * 0.75, 300);
+const CLOCK_SIZE = Math.min(LAYOUT.screenWidth * 0.52, 220);
 const WELLNESS_CARD_WIDTH = responsive.gridWidth(3, SPACING.sm, SPACING.lg);
 
 interface HomeScreenProps {
@@ -70,15 +101,572 @@ interface HomeScreenProps {
 
 const DURATIONS = [15, 25, 45, 60];
 
-// Quick wellness with iOS icons
 const QUICK_WELLNESS = [
   { id: 'breathe', name: 'Breathe', icon: 'leaf', duration: '1 min', color: BRAND.blue },
-  { id: 'meditate', name: 'Meditate', icon: 'flower', duration: '3 min', color: '#5856D6' },
+  { id: 'meditate', name: 'Meditate', icon: 'flower', duration: '3 min', color: '#14A38B' },
   { id: 'stretch', name: 'Stretch', icon: 'body', duration: '5 min', color: BRAND.pink },
 ];
 
-// Digital Time Display Component - Tap to toggle 12/24 hour
+function makeStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      paddingBottom: LAYOUT.tabBarHeight + SPACING.xl,
+    },
+    content: {
+      flex: 1,
+      paddingHorizontal: SPACING.lg,
+    },
+
+    /* ==========================================
+       HEADER
+       ========================================== */
+    header: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'flex-start' as const,
+      paddingTop: SPACING.md,
+      paddingBottom: SPACING.sm,
+    },
+    headerLeft: {
+      flex: 1,
+    },
+    greetingText: {
+      fontSize: FONT_SIZES.title2,
+      fontWeight: '700' as const,
+      color: colors.textPrimary,
+      letterSpacing: -0.3,
+    },
+    dateText: {
+      fontSize: FONT_SIZES.subheadline,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    headerRight: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: SPACING.sm,
+      paddingTop: 4,
+    },
+    streakPill: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: colors.warningLight,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: RADIUS.full,
+      gap: 4,
+    },
+    streakCount: {
+      fontSize: FONT_SIZES.subheadline,
+      fontWeight: '700' as const,
+      color: '#E8863A',
+    },
+    profileBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.subtle,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+
+    /* ==========================================
+       STREAK ALERT BANNER
+       ========================================== */
+    alertBanner: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: colors.errorLight,
+      borderRadius: RADIUS.card,
+      padding: SPACING.md,
+      marginBottom: SPACING.md,
+    },
+    alertIconBg: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: '#FFFFFF',
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    alertBody: {
+      flex: 1,
+      marginLeft: SPACING.md,
+    },
+    alertTitle: {
+      fontSize: FONT_SIZES.subheadline,
+      fontWeight: '600' as const,
+      color: colors.error,
+    },
+    alertSub: {
+      fontSize: FONT_SIZES.caption1,
+      color: colors.textSecondary,
+      marginTop: 1,
+    },
+    alertCTA: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+    },
+    alertCTAText: {
+      fontSize: FONT_SIZES.subheadline,
+      fontWeight: '600' as const,
+      color: colors.error,
+    },
+
+    /* ==========================================
+       HERO CLOCK
+       ========================================== */
+    heroSection: {
+      alignItems: 'center' as const,
+      paddingTop: SPACING.md,
+      paddingBottom: SPACING.sm,
+    },
+    clockWrapper: {
+      ...SHADOWS.md,
+    },
+    digitalRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'baseline' as const,
+      justifyContent: 'center' as const,
+      marginTop: SPACING.sm,
+      gap: 4,
+    },
+    digitalTime: {
+      fontSize: 28,
+      fontWeight: '200' as const,
+      color: colors.textPrimary,
+      letterSpacing: -0.5,
+      fontVariant: ['tabular-nums' as const],
+    },
+    digitalSeconds: {
+      fontSize: 16,
+      fontWeight: '300' as const,
+      color: colors.textTertiary,
+    },
+    digitalAmPm: {
+      fontSize: 12,
+      fontWeight: '500' as const,
+      color: colors.textSecondary,
+      letterSpacing: 0.5,
+    },
+    clockStylePill: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: colors.card,
+      paddingVertical: 5,
+      paddingHorizontal: 12,
+      borderRadius: RADIUS.full,
+      marginTop: SPACING.sm,
+      gap: 4,
+      ...SHADOWS.sm,
+    },
+    clockStyleText: {
+      fontSize: FONT_SIZES.caption1,
+      fontWeight: '500' as const,
+      color: colors.textSecondary,
+    },
+
+    /* ==========================================
+       QUOTE
+       ========================================== */
+    quoteWrap: {
+      alignItems: 'center' as const,
+      paddingHorizontal: SPACING.xl,
+      paddingVertical: SPACING.xs,
+    },
+    quoteText: {
+      fontSize: 11,
+      fontStyle: 'italic' as const,
+      color: colors.textTertiary,
+      textAlign: 'center' as const,
+      lineHeight: 15,
+    },
+
+    /* ==========================================
+       DURATION SELECTOR
+       ========================================== */
+    durationSection: {
+      marginTop: SPACING.md,
+      marginBottom: SPACING.md,
+    },
+    sectionLabel: {
+      fontSize: FONT_SIZES.caption2,
+      fontWeight: '600' as const,
+      color: colors.textTertiary,
+      letterSpacing: 1.2,
+      textTransform: 'uppercase' as const,
+      marginBottom: SPACING.sm,
+    },
+    sectionLabelCenter: {
+      textAlign: 'center' as const,
+    },
+    durationRow: {
+      flexDirection: 'row' as const,
+      justifyContent: 'center' as const,
+      gap: SPACING.sm,
+    },
+    durationChip: {
+      flex: 1,
+      maxWidth: 80,
+      paddingVertical: 12,
+      borderRadius: RADIUS.lg,
+      backgroundColor: colors.card,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      borderWidth: 1.5,
+      borderColor: 'transparent',
+      ...SHADOWS.sm,
+    },
+    durationChipSelected: {
+      backgroundColor: BRAND.blue,
+      borderColor: BRAND.blue,
+    },
+    durationNumber: {
+      fontSize: FONT_SIZES.title3,
+      fontWeight: '700' as const,
+      color: colors.textPrimary,
+    },
+    durationNumberSelected: {
+      color: '#FFFFFF',
+    },
+    durationUnit: {
+      fontSize: 10,
+      fontWeight: '600' as const,
+      color: colors.textTertiary,
+      marginTop: -1,
+    },
+    durationUnitSelected: {
+      color: 'rgba(255,255,255,0.75)',
+    },
+    suggestedDot: {
+      position: 'absolute' as const,
+      top: 6,
+      right: 6,
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: BRAND.blue,
+    },
+
+    /* ==========================================
+       START BUTTON
+       ========================================== */
+    startBtn: {
+      marginBottom: SPACING.lg,
+      borderRadius: RADIUS.lg,
+      overflow: 'hidden' as const,
+      ...SHADOWS.lg,
+    },
+    startBtnGradient: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      paddingVertical: 16,
+      paddingHorizontal: SPACING.xl,
+      gap: SPACING.sm,
+    },
+    startBtnText: {
+      fontSize: FONT_SIZES.headline,
+      fontWeight: '600' as const,
+      color: '#FFFFFF',
+    },
+    startBtnDuration: {
+      fontSize: FONT_SIZES.footnote,
+      color: 'rgba(255,255,255,0.75)',
+      marginLeft: 2,
+    },
+
+    /* ==========================================
+       PROGRESS CARD
+       ========================================== */
+    progressCard: {
+      flexDirection: 'row' as const,
+      backgroundColor: colors.card,
+      borderRadius: RADIUS.card,
+      paddingVertical: SPACING.md,
+      paddingHorizontal: SPACING.sm,
+      marginBottom: SPACING.lg,
+      ...SHADOWS.card,
+    },
+    progressItem: {
+      flex: 1,
+      alignItems: 'center' as const,
+    },
+    progressValue: {
+      fontSize: FONT_SIZES.title3,
+      fontWeight: '700' as const,
+      color: colors.textPrimary,
+    },
+    progressLabel: {
+      fontSize: FONT_SIZES.caption2,
+      color: colors.textTertiary,
+      marginTop: 2,
+    },
+    progressIcon: {
+      marginBottom: 4,
+    },
+    progressDivider: {
+      width: StyleSheet.hairlineWidth,
+      backgroundColor: colors.divider,
+      marginVertical: 4,
+    },
+
+    /* ==========================================
+       QUICK WELLNESS
+       ========================================== */
+    sectionWrap: {
+      marginBottom: SPACING.lg,
+    },
+    wellnessRow: {
+      flexDirection: 'row' as const,
+      gap: SPACING.sm,
+    },
+    wellnessCard: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderRadius: RADIUS.card,
+      paddingVertical: 14,
+      alignItems: 'center' as const,
+      ...SHADOWS.card,
+    },
+    wellnessIconBg: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      marginBottom: SPACING.xs,
+    },
+    wellnessName: {
+      fontSize: FONT_SIZES.caption1,
+      fontWeight: '600' as const,
+      color: colors.textPrimary,
+    },
+    wellnessDuration: {
+      fontSize: 10,
+      fontWeight: '600' as const,
+      marginTop: 2,
+    },
+
+    /* ==========================================
+       SMART SCHEDULE
+       ========================================== */
+    scheduleLabelRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      marginBottom: SPACING.sm,
+      gap: SPACING.sm,
+    },
+    aiTag: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: BRAND.blue,
+      paddingHorizontal: 7,
+      paddingVertical: 2,
+      borderRadius: RADIUS.full,
+      gap: 3,
+    },
+    aiTagText: {
+      fontSize: 9,
+      fontWeight: '700' as const,
+      color: '#FFFFFF',
+    },
+    scheduleScroll: {
+      gap: SPACING.sm,
+    },
+    scheduleCard: {
+      width: 88,
+      backgroundColor: colors.card,
+      borderRadius: RADIUS.card,
+      padding: SPACING.md,
+      alignItems: 'center' as const,
+      ...SHADOWS.sm,
+    },
+    scheduleCardActive: {
+      backgroundColor: colors.tintLight,
+      borderWidth: 1.5,
+      borderColor: BRAND.blue,
+    },
+    scheduleCardPast: {
+      opacity: 0.45,
+    },
+    nowBadge: {
+      position: 'absolute' as const,
+      top: -7,
+      right: -7,
+      backgroundColor: '#34C759',
+      paddingHorizontal: 5,
+      paddingVertical: 2,
+      borderRadius: RADIUS.full,
+    },
+    nowBadgeText: {
+      fontSize: 8,
+      fontWeight: '700' as const,
+      color: '#FFFFFF',
+    },
+    scheduleTime: {
+      fontSize: FONT_SIZES.caption1,
+      fontWeight: '600' as const,
+      color: colors.textSecondary,
+      marginTop: SPACING.xs,
+    },
+    scheduleTimeActive: {
+      color: BRAND.blue,
+    },
+    scheduleTimePast: {
+      color: colors.textTertiary,
+    },
+    scheduleConfidence: {
+      backgroundColor: colors.subtle,
+      paddingHorizontal: 7,
+      paddingVertical: 2,
+      borderRadius: RADIUS.full,
+      marginTop: SPACING.xs,
+    },
+    scheduleConfidenceActive: {
+      backgroundColor: BRAND.blue,
+    },
+    scheduleConfidenceText: {
+      fontSize: 10,
+      fontWeight: '600' as const,
+      color: colors.textSecondary,
+    },
+    scheduleConfidenceTextActive: {
+      color: '#FFFFFF',
+    },
+
+    /* ==========================================
+       STATS ROW
+       ========================================== */
+    statsRow: {
+      flexDirection: 'row' as const,
+      gap: SPACING.sm,
+      marginBottom: SPACING.lg,
+    },
+    statCard: {
+      flex: 1,
+    },
+
+    /* ==========================================
+       MODALS
+       ========================================== */
+    modalContainer: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    modalHeader: {
+      flexDirection: 'row' as const,
+      justifyContent: 'flex-end' as const,
+      padding: SPACING.md,
+    },
+    modalClose: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.subtle,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+
+    /* ==========================================
+       NAME MODAL
+       ========================================== */
+    nameModalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      padding: SPACING.lg,
+    },
+    nameModalContent: {
+      backgroundColor: colors.card,
+      borderRadius: RADIUS.xl,
+      padding: SPACING.xl,
+      width: '100%',
+      maxWidth: 340,
+      ...SHADOWS.lg,
+    },
+    nameModalHeader: {
+      alignItems: 'center' as const,
+      marginBottom: SPACING.lg,
+    },
+    nameModalTitle: {
+      fontSize: FONT_SIZES.title2,
+      fontWeight: '700' as const,
+      color: colors.textPrimary,
+      marginBottom: SPACING.xs,
+    },
+    nameModalSubtitle: {
+      fontSize: FONT_SIZES.body,
+      color: colors.textSecondary,
+    },
+    nameInputContainer: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: colors.subtle,
+      borderRadius: RADIUS.lg,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm,
+      marginBottom: SPACING.lg,
+      gap: SPACING.sm,
+    },
+    nameInput: {
+      flex: 1,
+      fontSize: FONT_SIZES.body,
+      color: colors.textPrimary,
+      paddingVertical: SPACING.sm,
+    },
+    nameModalButtons: {
+      flexDirection: 'row' as const,
+      gap: SPACING.sm,
+    },
+    nameModalCancelBtn: {
+      flex: 1,
+      paddingVertical: SPACING.md,
+      alignItems: 'center' as const,
+      backgroundColor: colors.subtle,
+      borderRadius: RADIUS.lg,
+    },
+    nameModalCancelText: {
+      fontSize: FONT_SIZES.body,
+      fontWeight: '600' as const,
+      color: colors.textSecondary,
+    },
+    nameModalSaveBtn: {
+      flex: 1,
+      borderRadius: RADIUS.lg,
+      overflow: 'hidden' as const,
+    },
+    nameModalSaveGradient: {
+      paddingVertical: SPACING.md,
+      alignItems: 'center' as const,
+    },
+    nameModalSaveText: {
+      fontSize: FONT_SIZES.body,
+      fontWeight: '600' as const,
+      color: '#FFFFFF',
+    },
+  });
+}
+
+function useStyles() {
+  const { colors } = useThemeColors();
+  return useMemo(() => makeStyles(colors), [colors]);
+}
+
+/* ==========================================
+   Digital Time Display - Tap to toggle 12/24h
+   ========================================== */
 function DigitalTimeDisplay() {
+  const styles = useStyles();
   const [time, setTime] = useState(new Date());
   const [is24Hour, setIs24Hour] = useState(false);
 
@@ -96,7 +684,7 @@ function DigitalTimeDisplay() {
 
   return (
     <TouchableOpacity
-      style={styles.digitalDisplay}
+      style={styles.digitalRow}
       onPress={() => setIs24Hour(!is24Hour)}
       activeOpacity={0.7}
     >
@@ -109,10 +697,28 @@ function DigitalTimeDisplay() {
   );
 }
 
+/* ==========================================
+   Date Formatter
+   ========================================== */
+function formatDate(): string {
+  const now = new Date();
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  };
+  return now.toLocaleDateString('en-US', options);
+}
+
+/* ==========================================
+   HomeScreen
+   ========================================== */
 export function HomeScreen({ onStartSession }: HomeScreenProps) {
+  const styles = useStyles();
+  const { colors: themeColors, isDark } = useThemeColors();
   const insets = useSafeAreaInsets();
   const { clockId, setClockId } = useSettings();
-  const { stats, sessions } = useSession();
+  const { stats, sessions, addSession } = useSession();
   const [dailyGoal] = useStore<number>('dailyGoal', 60);
   const [userName, setUserName] = useStore<string>('userName', '');
   const [showNamePrompt, setShowNamePrompt] = useState(false);
@@ -135,14 +741,47 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
   const [showStretching, setShowStretching] = useState(false);
 
   // Monetization states
-  const [sessionsRemaining, setSessionsRemaining] = useState<number | string>('∞');
+  const [sessionsRemaining, setSessionsRemaining] = useState<number | string>('\u221E');
   const [currentStreakDays, setCurrentStreakDays] = useState(0);
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallTrigger, setPaywallTrigger] = useState<UpgradeTrigger>('' as UpgradeTrigger);
 
+  // Streak protection states
+  const [showStreakRiskModal, setShowStreakRiskModal] = useState(false);
+  const [streakRisk, setStreakRisk] = useState<StreakRiskResult | null>(null);
+
+  // 21-Day Flow Challenge states
+  const [challengeActive, setChallengeActive] = useState(false);
+  const [challengeProgress, setChallengeProgress] = useState<FlowChallengeProgress | null>(null);
+  const [todayMission, setTodayMission] = useState<FlowChallengeMission | undefined>(undefined);
+
+  // Mystery Chest states
+  const [chestToOpen, setChestToOpen] = useState<MysteryChestType | null>(null);
+  const [showChestOpen, setShowChestOpen] = useState(false);
+
+  // Contextual trigger states
+  const [activeTrigger, setActiveTrigger] = useState<ContextualTrigger | null>(null);
+
+  // Garden states
+  const [dyingPlants, setDyingPlants] = useState<GardenPlant[]>([]);
+
+  // Expiring challenges
+  const [expiringChallenges, setExpiringChallenges] = useState<ExpiringChallenge[]>([]);
+
+  // Pact states
+  const [showCreatePact, setShowCreatePact] = useState(false);
+
+  // Morning intention states
+  const [showIntentionPrompt, setShowIntentionPrompt] = useState(false);
+  const [todayIntention, setTodayIntention] = useState<MorningIntention | null>(null);
+
+  // Resurrection states
+  const [showResurrection, setShowResurrection] = useState(false);
+  const [resurrectionBonus, setResurrectionBonus] = useState<ResurrectionBonus | null>(null);
+  const [resurrectionDays, setResurrectionDays] = useState(0);
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(30)).current;
-  const scaleAnim = useRef(new Animated.Value(0.95)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
 
   const selectedClock = getClockById(clockId);
   const hour = new Date().getHours();
@@ -155,19 +794,13 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 600,
+        duration: 500,
         useNativeDriver: true,
       }),
       Animated.spring(slideAnim, {
         toValue: 0,
-        tension: 50,
-        friction: 8,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        tension: 50,
-        friction: 8,
+        tension: 60,
+        friction: 10,
         useNativeDriver: true,
       }),
     ]).start();
@@ -179,23 +812,103 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
       const remaining = featureGating.getSessionsRemainingToday();
       const streak = challengesAndStreaks.getCurrentStreak();
 
-      setSessionsRemaining(remaining === Infinity ? '∞' : remaining);
+      setSessionsRemaining(remaining === Infinity ? '\u221E' : remaining);
       setCurrentStreakDays(streak);
     };
 
     loadMonetizationStatus();
-
-    // Refresh when returning to screen
-    const interval = setInterval(loadMonetizationStatus, 5000); // Refresh every 5s
+    const interval = setInterval(loadMonetizationStatus, 5000);
     return () => clearInterval(interval);
   }, []);
 
+  // Streak risk check on mount
+  useEffect(() => {
+    const checkStreak = async () => {
+      try {
+        const result = await StreakProtectionService.checkStreakAtRisk();
+        if (result.status === 'at_risk' && result.currentStreak > 0) {
+          setStreakRisk(result);
+          setShowStreakRiskModal(true);
+        }
+      } catch (e) {
+        console.warn('[HomeScreen] Streak risk check failed:', e);
+      }
+    };
+    checkStreak();
+
+    // Load 21-day challenge data
+    const loadChallenge = async () => {
+      try {
+        await flowChallengeService.initialize();
+        await flowChallengeService.updateCurrentDay();
+        const active = flowChallengeService.isActive();
+        setChallengeActive(active);
+        if (active) {
+          setChallengeProgress(flowChallengeService.getProgress());
+          setTodayMission(flowChallengeService.getTodayMission());
+        }
+      } catch (e) {
+        console.warn('[HomeScreen] Flow challenge load failed:', e);
+      }
+    };
+    loadChallenge();
+
+    // Load expiring challenges
+    try {
+      const expiring = challengesAndStreaks.getExpiringChallenges(8);
+      setExpiringChallenges(expiring.map(c => ({
+        id: c.id,
+        title: c.title,
+        description: c.description,
+        icon: c.icon,
+        xpReward: c.xpReward,
+        progress: c.progress,
+        target: c.target,
+        expiresAt: c.expiresAt || Date.now() + 24 * 60 * 60 * 1000,
+        completed: c.completed,
+      })));
+    } catch (e) {}
+
+    // Check garden health
+    GardenService.checkGardenHealth()
+      .then(({ witherPlants }) => {
+        if (witherPlants.length > 0) setDyingPlants(witherPlants);
+      })
+      .catch(() => {});
+
+    // Check contextual triggers on foreground
+    ContextualTriggerService.onAppForeground()
+      .then((trigger) => {
+        if (trigger) setActiveTrigger(trigger);
+      })
+      .catch(() => {});
+
+    // Check morning intention
+    MorningRitualService.shouldShowPrompt()
+      .then((should) => {
+        if (should) setShowIntentionPrompt(true);
+      })
+      .catch(() => {});
+    MorningRitualService.getTodayIntention()
+      .then(setTodayIntention)
+      .catch(() => {});
+
+    // Check resurrection (returning after absence)
+    ResurrectionService.checkForResurrection()
+      .then(({ eligible, bonus, daysAway }) => {
+        if (eligible && bonus) {
+          setResurrectionBonus(bonus);
+          setResurrectionDays(daysAway || 0);
+          setShowResurrection(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleStart = async () => {
-    // Check if user can start session (free tier limit)
     const canStart = await featureGating.canStartSession();
 
     if (!canStart.allowed) {
-      // User hit free tier limit - show paywall screen
       setPaywallTrigger(canStart.trigger!);
       setShowPaywall(true);
       return;
@@ -205,13 +918,10 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
       id: selectedDuration <= 20 ? 'quick' : selectedDuration <= 30 ? 'pomodoro' : 'deep',
       name: `${selectedDuration} min`,
       duration: selectedDuration,
-      icon: '🎯',
+      icon: '\uD83C\uDFAF',
     };
 
-    // Track session start
     await productAnalytics.trackSessionStart(mode.id, mode.duration);
-
-    // Start the session
     onStartSession(mode);
   };
 
@@ -219,13 +929,6 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
-  };
-
-  const getSubGreeting = () => {
-    if (stats.streak >= 7) return "You're on fire! Keep going.";
-    if (stats.todayMinutes >= 60) return 'Great focus today!';
-    if (stats.streak > 0) return `${stats.streak} day streak`;
-    return 'Ready to focus?';
   };
 
   const handleSaveName = () => {
@@ -253,117 +956,166 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             styles.content,
             {
               opacity: fadeAnim,
-              transform: [
-                { translateY: slideAnim },
-                { scale: scaleAnim },
-              ],
+              transform: [{ translateY: slideAnim }],
             },
           ]}
         >
-          {/* Streak Alert Banner */}
+          {/* ========== HEADER ========== */}
+          <View style={styles.header}>
+            <TouchableOpacity
+              style={styles.headerLeft}
+              onPress={handleGreetingPress}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.greetingText}>
+                {getGreeting()}{userName ? `, ${userName}` : ''}
+              </Text>
+              <Text style={styles.dateText}>{formatDate()}</Text>
+              <IdentityHeaderBadge />
+            </TouchableOpacity>
+
+            <View style={styles.headerRight}>
+              {currentStreakDays > 0 && (
+                <View style={{ position: 'relative' }}>
+                  <View style={styles.streakPill}>
+                    <Ionicons name="flame" size={16} color="#E8863A" />
+                    <Text style={styles.streakCount}>{currentStreakDays}</Text>
+                  </View>
+                  <StreakInsuranceBadge />
+                </View>
+              )}
+              {!userName && (
+                <TouchableOpacity
+                  style={styles.profileBtn}
+                  onPress={handleGreetingPress}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="person-add-outline" size={18} color={BRAND.blue} />
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+
+          {/* ========== TODAY'S INTENTION ========== */}
+          {todayIntention && (
+            <IntentionWidget
+              intention={todayIntention}
+              onPress={handleStart}
+            />
+          )}
+
+          {/* ========== CONTEXTUAL TRIGGER ========== */}
+          {activeTrigger && (
+            <ContextualTriggerBanner
+              trigger={activeTrigger}
+              onAction={() => {
+                setActiveTrigger(null);
+                handleStart();
+              }}
+              onDismiss={() => setActiveTrigger(null)}
+            />
+          )}
+
+          {/* ========== STREAK ALERT ========== */}
           {stats.streak > 0 && stats.todayMinutes === 0 && hour >= 18 && (
             <TouchableOpacity
               style={styles.alertBanner}
               onPress={handleStart}
               activeOpacity={0.9}
             >
-              <View style={styles.alertIconContainer}>
-                <Ionicons name="flame" size={ICON_SIZE.lg} color={COLORS.error} />
+              <View style={styles.alertIconBg}>
+                <Ionicons name="flame" size={22} color={themeColors.error} />
               </View>
-              <View style={styles.alertTextContainer}>
+              <View style={styles.alertBody}>
                 <Text style={styles.alertTitle}>Streak at Risk</Text>
-                <Text style={styles.alertSubtitle}>
+                <Text style={styles.alertSub}>
                   {24 - hour}h left to save your {stats.streak}-day streak
                 </Text>
               </View>
-              <View style={styles.alertAction}>
-                <Text style={styles.alertActionText}>Start</Text>
-                <Ionicons name="chevron-forward" size={ICON_SIZE.sm} color={COLORS.error} />
+              <View style={styles.alertCTA}>
+                <Text style={styles.alertCTAText}>Start</Text>
+                <Ionicons name="chevron-forward" size={16} color={themeColors.error} />
               </View>
             </TouchableOpacity>
           )}
 
-          {/* Header with Logo */}
-          <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              <View style={styles.logoRow}>
-                <Logo size={48} variant="full" animated />
-                <View style={styles.logoTextContainer}>
-                  <Text style={styles.tagline}>Master your minutes</Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                style={styles.greetingRow}
-                onPress={handleGreetingPress}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.greeting}>
-                  {getGreeting()}{userName ? `, ${userName}` : ''}
-                </Text>
-                {!userName && (
-                  <View style={styles.addNameHint}>
-                    <Ionicons name="person-add-outline" size={14} color={BRAND.blue} />
-                    <Text style={styles.addNameText}>Add name</Text>
-                  </View>
-                )}
-                {stats.streak > 0 && (
-                  <View style={styles.streakBadge}>
-                    <Ionicons name="flame" size={ICON_SIZE.sm} color="#FF9500" />
-                    <Text style={styles.streakText}>{stats.streak}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
+          {/* ========== STREAK INSURANCE UPSELL ========== */}
+          <StreakInsuranceUpsell
+            currentStreak={currentStreakDays}
+            onPurchased={() => {
+              // Force re-render of streak badge
+              setCurrentStreakDays(prev => prev);
+            }}
+          />
 
-          {/* Session Status Bar */}
-          <View style={styles.statusBar}>
-            <View style={styles.statusItem}>
-              <Ionicons name="flash" size={16} color={BRAND.pink} />
-              <Text style={styles.statusLabel}>Sessions today</Text>
-              <Text style={styles.statusValue}>{sessionsRemaining}</Text>
-            </View>
-            <View style={styles.statusDivider} />
-            <View style={styles.statusItem}>
-              <Ionicons name="flame" size={16} color="#FF9500" />
-              <Text style={styles.statusLabel}>Streak</Text>
-              <Text style={styles.statusValue}>{currentStreakDays} days</Text>
-            </View>
-          </View>
+          {/* ========== DYING PLANT ALERT ========== */}
+          <DyingPlantAlert
+            plants={dyingPlants}
+            onPress={handleStart}
+          />
 
-          {/* Hero Clock Section */}
+          {/* ========== HERO CLOCK ========== */}
           <View style={styles.heroSection}>
             <TouchableOpacity
               onPress={() => setShowClockPicker(true)}
               activeOpacity={0.95}
-              style={styles.clockContainer}
+              style={styles.clockWrapper}
             >
               <LiveClock size={CLOCK_SIZE} clockStyle={selectedClock} />
             </TouchableOpacity>
 
-            {/* Digital Clock Display */}
             <DigitalTimeDisplay />
 
             <TouchableOpacity
-              style={styles.clockLabel}
+              style={styles.clockStylePill}
               onPress={() => setShowClockPicker(true)}
               activeOpacity={0.7}
             >
-              <Text style={styles.clockName}>{selectedClock.name}</Text>
-              <Ionicons name="chevron-forward" size={ICON_SIZE.sm} color={COLORS.textTertiary} />
+              <Ionicons name="color-palette-outline" size={14} color={themeColors.textSecondary} />
+              <Text style={styles.clockStyleText}>{selectedClock.name}</Text>
+              <Ionicons name="chevron-forward" size={12} color={themeColors.textTertiary} />
             </TouchableOpacity>
           </View>
 
-          {/* Daily Quote - Simple text display */}
+          {/* ========== COACH QUOTE ========== */}
           {coachMessage && (
-            <View style={styles.quoteContainer}>
-              <Text style={styles.quoteText}>"{coachMessage.content}"</Text>
+            <View style={styles.quoteWrap}>
+              <Text style={styles.quoteText} numberOfLines={2}>
+                "{coachMessage.content}"
+              </Text>
             </View>
           )}
 
-          {/* Duration Selection */}
+          {/* ========== 21-DAY CHALLENGE PROMPT ========== */}
+          {challengeActive && todayMission && challengeProgress && (
+            <View style={{ marginBottom: SPACING.md }}>
+              <FlowChallengeDailyPrompt
+                mission={todayMission}
+                currentDay={Math.min(challengeProgress.currentDay, 21)}
+                completedCount={challengeProgress.completedMissions.length}
+                isCompleted={challengeProgress.completedMissions.includes(todayMission.id)}
+                onStartMission={handleStart}
+                onViewChallenge={() => {}}
+              />
+            </View>
+          )}
+
+          {/* ========== EXPIRING CHALLENGES ========== */}
+          {expiringChallenges.length > 0 && (
+            <View style={{ marginBottom: SPACING.sm }}>
+              {expiringChallenges.slice(0, 2).map((ch) => (
+                <ExpiringChallengeCard
+                  key={ch.id}
+                  challenge={ch}
+                  onStart={handleStart}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* ========== DURATION SELECTOR ========== */}
           <View style={styles.durationSection}>
-            <Text style={styles.sectionLabel}>DURATION</Text>
+            <Text style={[styles.sectionLabel, styles.sectionLabelCenter]}>DURATION</Text>
             <View style={styles.durationRow}>
               {DURATIONS.map((duration) => {
                 const isSelected = selectedDuration === duration;
@@ -372,16 +1124,14 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
                   <TouchableOpacity
                     key={duration}
                     style={[
-                      styles.durationPill,
-                      isSelected && styles.durationPillSelected,
+                      styles.durationChip,
+                      isSelected && styles.durationChipSelected,
                     ]}
                     onPress={() => setSelectedDuration(duration)}
                     activeOpacity={0.7}
                   >
                     {isSuggested && !isSelected && (
-                      <View style={styles.suggestedIndicator}>
-                        <Ionicons name="sparkles" size={10} color={BRAND.blue} />
-                      </View>
+                      <View style={styles.suggestedDot} />
                     )}
                     <Text
                       style={[
@@ -405,9 +1155,9 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             </View>
           </View>
 
-          {/* Start Button */}
+          {/* ========== START BUTTON ========== */}
           <TouchableOpacity
-            style={styles.startButton}
+            style={styles.startBtn}
             onPress={handleStart}
             activeOpacity={0.9}
           >
@@ -415,43 +1165,51 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
               colors={[BRAND.blue, BRAND.gradientEnd] as [string, string]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={styles.startButtonGradient}
+              style={styles.startBtnGradient}
             >
               <Ionicons name="play-circle" size={ICON_SIZE.lg} color="#FFFFFF" />
-              <Text style={styles.startButtonText}>Begin Focus</Text>
-              <Text style={styles.startButtonDuration}>{selectedDuration} min</Text>
+              <Text style={styles.startBtnText}>Begin Focus</Text>
+              <Text style={styles.startBtnDuration}>{selectedDuration} min</Text>
             </LinearGradient>
           </TouchableOpacity>
 
-          {/* Today's Progress */}
+          {/* ========== LIVE FEED ========== */}
+          <LiveFeedBanner />
+
+          {/* ========== TODAY'S PROGRESS ========== */}
           <View style={styles.progressCard}>
             <View style={styles.progressItem}>
-              <View style={styles.progressIconBg}>
-                <Ionicons name="time-outline" size={ICON_SIZE.md} color={BRAND.blue} />
-              </View>
+              <Ionicons name="time-outline" size={18} color={BRAND.blue} style={styles.progressIcon} />
               <Text style={styles.progressValue}>{stats.todayMinutes}</Text>
               <Text style={styles.progressLabel}>minutes</Text>
             </View>
             <View style={styles.progressDivider} />
             <View style={styles.progressItem}>
-              <View style={styles.progressIconBg}>
-                <Ionicons name="checkmark-circle-outline" size={ICON_SIZE.md} color="#34C759" />
-              </View>
+              <Ionicons name="checkmark-circle-outline" size={18} color="#34C759" style={styles.progressIcon} />
               <Text style={styles.progressValue}>{stats.todaySessions}</Text>
               <Text style={styles.progressLabel}>sessions</Text>
             </View>
             <View style={styles.progressDivider} />
             <View style={styles.progressItem}>
-              <View style={styles.progressIconBg}>
-                <Ionicons name="trophy-outline" size={ICON_SIZE.md} color="#FF9500" />
-              </View>
+              <Ionicons name="trophy-outline" size={18} color="#E8863A" style={styles.progressIcon} />
               <Text style={styles.progressValue}>{Math.round((stats.todayMinutes / dailyGoal) * 100)}%</Text>
-              <Text style={styles.progressLabel}>goal</Text>
+              <Text style={styles.progressLabel}>of goal</Text>
             </View>
           </View>
 
-          {/* Quick Wellness */}
-          <View style={styles.wellnessSection}>
+          {/* ========== GARDEN COMPACT ========== */}
+          <GardenCompact />
+
+          {/* ========== MYSTERY CHESTS ========== */}
+          <ChestInventoryRow
+            onOpenChest={(chest) => {
+              setChestToOpen(chest);
+              setShowChestOpen(true);
+            }}
+          />
+
+          {/* ========== QUICK WELLNESS ========== */}
+          <View style={styles.sectionWrap}>
             <Text style={styles.sectionLabel}>QUICK WELLNESS</Text>
             <View style={styles.wellnessRow}>
               {QUICK_WELLNESS.map((activity) => (
@@ -465,12 +1223,8 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
                   }}
                   activeOpacity={0.8}
                 >
-                  <View style={[styles.wellnessIconBg, { backgroundColor: `${activity.color}15` }]}>
-                    <Ionicons
-                      name={activity.icon as any}
-                      size={ICON_SIZE.lg}
-                      color={activity.color}
-                    />
+                  <View style={[styles.wellnessIconBg, { backgroundColor: `${activity.color}12` }]}>
+                    <Ionicons name={activity.icon as any} size={22} color={activity.color} />
                   </View>
                   <Text style={styles.wellnessName}>{activity.name}</Text>
                   <Text style={[styles.wellnessDuration, { color: activity.color }]}>
@@ -481,13 +1235,16 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             </View>
           </View>
 
-          {/* Smart Schedule */}
+          {/* ========== ACTIVE PACTS ========== */}
+          <ActivePactWidget onCreatePact={() => setShowCreatePact(true)} />
+
+          {/* ========== SMART SCHEDULE ========== */}
           {suggestedSessions.length > 0 && (
-            <View style={styles.scheduleSection}>
+            <View style={styles.sectionWrap}>
               <View style={styles.scheduleLabelRow}>
                 <Text style={styles.sectionLabel}>OPTIMAL FOCUS TIMES</Text>
                 <View style={styles.aiTag}>
-                  <Ionicons name="sparkles" size={10} color="#FFFFFF" />
+                  <Ionicons name="sparkles" size={9} color="#FFFFFF" />
                   <Text style={styles.aiTagText}>AI</Text>
                 </View>
               </View>
@@ -521,7 +1278,7 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
                       <Ionicons
                         name="time-outline"
                         size={ICON_SIZE.md}
-                        color={isNow ? BRAND.blue : isPast ? COLORS.textTertiary : COLORS.textSecondary}
+                        color={isNow ? BRAND.blue : isPast ? themeColors.textTertiary : themeColors.textSecondary}
                       />
                       <Text style={[
                         styles.scheduleTime,
@@ -548,7 +1305,7 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             </View>
           )}
 
-          {/* Premium Stats Row */}
+          {/* ========== STATS ROW ========== */}
           <View style={styles.statsRow}>
             <View style={styles.statCard}>
               <FocusScoreCompact
@@ -566,7 +1323,14 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
             </View>
           </View>
 
-          {/* Habit Stacks */}
+          {/* ========== BUDDY COMPARISON ========== */}
+          <BuddyComparisonWidget
+            userMinutes={stats.todayMinutes}
+            userStreak={currentStreakDays}
+            onNudge={handleStart}
+          />
+
+          {/* ========== HABIT STACKS ========== */}
           <HabitStackSelector
             stacks={PRESET_STACKS}
             selectedId={null}
@@ -574,74 +1338,51 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
               setSelectedDuration(stack.items.find(i => i.type === 'focus')?.duration || 25);
             }}
           />
-
-          {/* Bottom spacing for tab bar */}
-          <View style={{ height: LAYOUT.tabBarHeight + SPACING.lg }} />
         </Animated.View>
       </ScrollView>
 
-      {/* Breathing Modal */}
-      <Modal
-        visible={showBreathing}
-        animationType="slide"
-        presentationStyle="pageSheet"
-      >
+      {/* ========== MODALS ========== */}
+
+      {/* Breathing */}
+      <Modal visible={showBreathing} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity
-              onPress={() => setShowBreathing(false)}
-              style={styles.modalClose}
-            >
-              <Ionicons name="close" size={ICON_SIZE.lg} color={COLORS.textSecondary} />
+            <TouchableOpacity onPress={() => setShowBreathing(false)} style={styles.modalClose}>
+              <Ionicons name="close" size={ICON_SIZE.lg} color={themeColors.textSecondary} />
             </TouchableOpacity>
           </View>
           <BreathingExercise
-            onComplete={() => setShowBreathing(false)}
+            onComplete={() => { addSession('breathe', 1, true); setShowBreathing(false); }}
             onCancel={() => setShowBreathing(false)}
           />
         </View>
       </Modal>
 
-      {/* Meditation Modal */}
-      <Modal
-        visible={showMeditation}
-        animationType="slide"
-        presentationStyle="pageSheet"
-      >
+      {/* Meditation */}
+      <Modal visible={showMeditation} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity
-              onPress={() => setShowMeditation(false)}
-              style={styles.modalClose}
-            >
-              <Ionicons name="close" size={ICON_SIZE.lg} color={COLORS.textSecondary} />
+            <TouchableOpacity onPress={() => setShowMeditation(false)} style={styles.modalClose}>
+              <Ionicons name="close" size={ICON_SIZE.lg} color={themeColors.textSecondary} />
             </TouchableOpacity>
           </View>
           <MeditationSession
-            onComplete={() => setShowMeditation(false)}
+            onComplete={() => { addSession('meditate', 3, true); setShowMeditation(false); }}
             onCancel={() => setShowMeditation(false)}
           />
         </View>
       </Modal>
 
-      {/* Stretching/Yoga Modal */}
-      <Modal
-        visible={showStretching}
-        animationType="slide"
-        presentationStyle="pageSheet"
-      >
+      {/* Stretching/Yoga */}
+      <Modal visible={showStretching} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity
-              onPress={() => setShowStretching(false)}
-              style={styles.modalClose}
-            >
-              <Ionicons name="close" size={ICON_SIZE.lg} color={COLORS.textSecondary} />
+            <TouchableOpacity onPress={() => setShowStretching(false)} style={styles.modalClose}>
+              <Ionicons name="close" size={ICON_SIZE.lg} color={themeColors.textSecondary} />
             </TouchableOpacity>
           </View>
           <YogaFlow
-            sequence={YOGA_SEQUENCES[0]}
-            onComplete={() => setShowStretching(false)}
+            onComplete={() => { addSession('stretch', 5, true); setShowStretching(false); }}
             onCancel={() => setShowStretching(false)}
           />
         </View>
@@ -656,12 +1397,8 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
         onSelect={(clock) => setClockId(clock.id)}
       />
 
-      {/* Name Prompt Modal */}
-      <Modal
-        visible={showNamePrompt}
-        animationType="fade"
-        transparent={true}
-      >
+      {/* Name Prompt */}
+      <Modal visible={showNamePrompt} animationType="fade" transparent={true}>
         <View style={styles.nameModalOverlay}>
           <View style={styles.nameModalContent}>
             <View style={styles.nameModalHeader}>
@@ -669,11 +1406,11 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
               <Text style={styles.nameModalSubtitle}>What should we call you?</Text>
             </View>
             <View style={styles.nameInputContainer}>
-              <Ionicons name="person-outline" size={20} color={COLORS.textSecondary} />
+              <Ionicons name="person-outline" size={20} color={themeColors.textSecondary} />
               <TextInput
                 style={styles.nameInput}
                 placeholder="Enter your name"
-                placeholderTextColor={COLORS.textTertiary}
+                placeholderTextColor={themeColors.textTertiary}
                 value={tempName}
                 onChangeText={setTempName}
                 autoCapitalize="words"
@@ -709,604 +1446,76 @@ export function HomeScreen({ onStartSession }: HomeScreenProps) {
         </View>
       </Modal>
 
-      {/* Paywall Modal */}
+      {/* Paywall */}
       <PaywallScreen
         visible={showPaywall}
         trigger={paywallTrigger}
         onClose={() => {
           setShowPaywall(false);
-          // Refresh session count after closing paywall
           const remaining = featureGating.getSessionsRemainingToday();
-          setSessionsRemaining(remaining === Infinity ? '∞' : remaining);
+          setSessionsRemaining(remaining === Infinity ? '\u221E' : remaining);
         }}
         onSubscribe={(tier) => {
           console.log('Subscribed to:', tier);
-          // Refresh session count
           const remaining = featureGating.getSessionsRemainingToday();
-          setSessionsRemaining(remaining === Infinity ? '∞' : remaining);
+          setSessionsRemaining(remaining === Infinity ? '\u221E' : remaining);
         }}
       />
+
+      {/* Morning Intention */}
+      <IntentionPromptModal
+        visible={showIntentionPrompt}
+        onDismiss={() => setShowIntentionPrompt(false)}
+        onSet={(intention) => {
+          setTodayIntention(intention);
+          setShowIntentionPrompt(false);
+        }}
+      />
+
+      {/* Resurrection Welcome Back */}
+      {resurrectionBonus && (
+        <ResurrectionScreenModal
+          visible={showResurrection}
+          bonus={resurrectionBonus}
+          daysAway={resurrectionDays}
+          onClaim={() => setShowResurrection(false)}
+        />
+      )}
+
+      {/* Create Pact */}
+      <CreatePactModal
+        visible={showCreatePact}
+        onClose={() => setShowCreatePact(false)}
+        onCreated={() => setShowCreatePact(false)}
+      />
+
+      {/* Mystery Chest Open */}
+      {chestToOpen && (
+        <ChestOpenAnimation
+          chest={chestToOpen}
+          visible={showChestOpen}
+          onComplete={() => {
+            setShowChestOpen(false);
+            setChestToOpen(null);
+          }}
+        />
+      )}
+
+      {/* Streak At Risk Modal */}
+      {streakRisk && (
+        <StreakAtRiskModal
+          visible={showStreakRiskModal}
+          currentStreak={streakRisk.currentStreak}
+          freezesAvailable={streakRisk.freezesAvailable}
+          userTier={streakRisk.userTier}
+          onDismiss={() => setShowStreakRiskModal(false)}
+          onUpgrade={() => {
+            setShowStreakRiskModal(false);
+            setPaywallTrigger(UpgradeTrigger.STREAK_FREEZE_NEEDED);
+            setShowPaywall(true);
+          }}
+        />
+      )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: SPACING.lg,
-  },
-
-  // Alert Banner
-  alertBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.errorLight,
-    borderRadius: RADIUS.card,
-    padding: SPACING.md,
-    marginBottom: SPACING.md,
-    marginTop: SPACING.sm,
-  },
-  alertIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  alertTextContainer: {
-    flex: 1,
-    marginLeft: SPACING.md,
-  },
-  alertTitle: {
-    fontSize: FONT_SIZES.headline,
-    fontWeight: '600',
-    color: COLORS.error,
-  },
-  alertSubtitle: {
-    fontSize: FONT_SIZES.caption1,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-  alertAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  alertActionText: {
-    fontSize: FONT_SIZES.subheadline,
-    fontWeight: '600',
-    color: COLORS.error,
-  },
-
-  // Header
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: SPACING.md,
-    marginBottom: SPACING.sm,
-  },
-  headerLeft: {},
-  logoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-    marginBottom: SPACING.xs,
-  },
-  logoTextContainer: {
-    justifyContent: 'center',
-  },
-  logoTitle: {
-    fontSize: FONT_SIZES.title1,
-    fontWeight: '700',
-    color: BRAND.blue,
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    fontSize: FONT_SIZES.caption1,
-    fontWeight: '500',
-    color: BRAND.pink,
-    letterSpacing: 0.3,
-    marginTop: -2,
-  },
-  greetingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: SPACING.xs,
-  },
-  greeting: {
-    fontSize: FONT_SIZES.subheadline,
-    color: COLORS.textSecondary,
-  },
-  streakBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.warningLight,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.full,
-    marginLeft: SPACING.sm,
-    gap: 4,
-  },
-  streakText: {
-    fontSize: FONT_SIZES.subheadline,
-    fontWeight: '700',
-    color: '#FF9500',
-  },
-
-  // Hero Clock
-  heroSection: {
-    alignItems: 'center',
-    paddingVertical: SPACING.lg,
-  },
-  clockContainer: {
-    ...SHADOWS.lg,
-  },
-  digitalDisplay: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'center',
-    marginTop: SPACING.md,
-    gap: 6,
-  },
-  digitalTime: {
-    fontSize: 32,
-    fontWeight: '200',
-    color: COLORS.textPrimary,
-    letterSpacing: -1,
-    fontVariant: ['tabular-nums' as const],
-  },
-  digitalSeconds: {
-    fontSize: 20,
-    fontWeight: '300',
-    color: COLORS.textTertiary,
-  },
-  digitalAmPm: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: COLORS.textSecondary,
-    letterSpacing: 1,
-  },
-  clockLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.card,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.full,
-    marginTop: SPACING.md,
-    gap: SPACING.xs,
-    ...SHADOWS.sm,
-  },
-  clockName: {
-    fontSize: FONT_SIZES.footnote,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-
-  // Daily Quote - Simple text
-  quoteContainer: {
-    alignItems: 'center',
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.lg,
-    marginBottom: SPACING.md,
-  },
-  quoteText: {
-    fontSize: FONT_SIZES.subheadline,
-    fontStyle: 'italic',
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-
-  // Duration Selection
-  durationSection: {
-    alignItems: 'center',
-    marginBottom: SPACING.lg,
-  },
-  sectionLabel: {
-    fontSize: FONT_SIZES.caption1,
-    fontWeight: '600',
-    color: COLORS.textTertiary,
-    letterSpacing: 1,
-    marginBottom: SPACING.md,
-  },
-  durationRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  durationPill: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: COLORS.card,
-    justifyContent: 'center',
-    alignItems: 'center',
-    ...SHADOWS.sm,
-  },
-  durationPillSelected: {
-    backgroundColor: BRAND.blue,
-  },
-  durationNumber: {
-    fontSize: FONT_SIZES.title2,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  durationNumberSelected: {
-    color: '#FFFFFF',
-  },
-  durationUnit: {
-    fontSize: FONT_SIZES.caption2,
-    fontWeight: '600',
-    color: COLORS.textTertiary,
-    marginTop: -2,
-  },
-  durationUnitSelected: {
-    color: 'rgba(255,255,255,0.8)',
-  },
-  suggestedIndicator: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: COLORS.tintLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // Start Button
-  startButton: {
-    marginBottom: SPACING.lg,
-    borderRadius: RADIUS.lg,
-    overflow: 'hidden',
-    ...SHADOWS.lg,
-  },
-  startButtonGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: SPACING.xl,
-    gap: SPACING.sm,
-  },
-  startButtonText: {
-    fontSize: FONT_SIZES.headline,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  startButtonDuration: {
-    fontSize: FONT_SIZES.subheadline,
-    color: 'rgba(255,255,255,0.8)',
-  },
-
-  // Progress Card
-  progressCard: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.card,
-    padding: SPACING.md,
-    marginBottom: SPACING.lg,
-    ...SHADOWS.card,
-  },
-  progressItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  progressIconBg: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: COLORS.subtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.xs,
-  },
-  progressValue: {
-    fontSize: FONT_SIZES.title3,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  progressLabel: {
-    fontSize: FONT_SIZES.caption1,
-    color: COLORS.textTertiary,
-    marginTop: 2,
-  },
-  progressDivider: {
-    width: StyleSheet.hairlineWidth,
-    backgroundColor: COLORS.divider,
-    marginHorizontal: SPACING.sm,
-  },
-
-  // Quick Wellness
-  wellnessSection: {
-    marginBottom: SPACING.lg,
-  },
-  wellnessRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  wellnessCard: {
-    width: WELLNESS_CARD_WIDTH,
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.card,
-    padding: SPACING.md,
-    alignItems: 'center',
-    ...SHADOWS.card,
-  },
-  wellnessIconBg: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.sm,
-  },
-  wellnessName: {
-    fontSize: FONT_SIZES.subheadline,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-  wellnessDuration: {
-    fontSize: FONT_SIZES.caption1,
-    fontWeight: '600',
-    marginTop: 4,
-  },
-
-  // Smart Schedule
-  scheduleSection: {
-    marginBottom: SPACING.lg,
-  },
-  scheduleLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-    gap: SPACING.sm,
-  },
-  aiTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: BRAND.blue,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-    gap: 4,
-  },
-  aiTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  scheduleScroll: {
-    gap: SPACING.sm,
-  },
-  scheduleCard: {
-    width: 90,
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.card,
-    padding: SPACING.md,
-    alignItems: 'center',
-    ...SHADOWS.sm,
-  },
-  scheduleCardActive: {
-    backgroundColor: COLORS.tintLight,
-    borderWidth: 1.5,
-    borderColor: BRAND.blue,
-  },
-  scheduleCardPast: {
-    opacity: 0.5,
-  },
-  nowBadge: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    backgroundColor: '#34C759',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: RADIUS.full,
-  },
-  nowBadgeText: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  scheduleTime: {
-    fontSize: FONT_SIZES.caption1,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-    marginTop: SPACING.xs,
-  },
-  scheduleTimeActive: {
-    color: BRAND.blue,
-  },
-  scheduleTimePast: {
-    color: COLORS.textTertiary,
-  },
-  scheduleConfidence: {
-    backgroundColor: COLORS.subtle,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-    marginTop: SPACING.xs,
-  },
-  scheduleConfidenceActive: {
-    backgroundColor: BRAND.blue,
-  },
-  scheduleConfidenceText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  scheduleConfidenceTextActive: {
-    color: '#FFFFFF',
-  },
-
-  // Stats Row
-  statsRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-    marginBottom: SPACING.md,
-  },
-  statCard: {
-    flex: 1,
-  },
-
-  // Modal
-  modalContainer: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    padding: SPACING.md,
-  },
-  modalClose: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: COLORS.subtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // Add Name Hint
-  addNameHint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.tintLight,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADIUS.full,
-    marginLeft: SPACING.sm,
-    gap: 4,
-  },
-  addNameText: {
-    fontSize: FONT_SIZES.caption2,
-    fontWeight: '600',
-    color: BRAND.blue,
-  },
-
-  // Session Status Bar
-  statusBar: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.md,
-    marginBottom: SPACING.lg,
-    ...SHADOWS.sm,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-  },
-  statusItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  statusLabel: {
-    fontSize: FONT_SIZES.caption1,
-    color: COLORS.textSecondary,
-    fontWeight: '500',
-  },
-  statusValue: {
-    fontSize: FONT_SIZES.body,
-    color: COLORS.textPrimary,
-    fontWeight: '700',
-    marginLeft: 'auto' as any,
-  },
-  statusDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: COLORS.border,
-    marginHorizontal: SPACING.sm,
-  },
-
-  // Name Modal
-  nameModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: SPACING.lg,
-  },
-  nameModalContent: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.xl,
-    padding: SPACING.xl,
-    width: '100%',
-    maxWidth: 340,
-    ...SHADOWS.lg,
-  },
-  nameModalHeader: {
-    alignItems: 'center',
-    marginBottom: SPACING.lg,
-  },
-  nameModalTitle: {
-    fontSize: FONT_SIZES.title2,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.xs,
-  },
-  nameModalSubtitle: {
-    fontSize: FONT_SIZES.body,
-    color: COLORS.textSecondary,
-  },
-  nameInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.subtle,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    marginBottom: SPACING.lg,
-    gap: SPACING.sm,
-  },
-  nameInput: {
-    flex: 1,
-    fontSize: FONT_SIZES.body,
-    color: COLORS.textPrimary,
-    paddingVertical: SPACING.sm,
-  },
-  nameModalButtons: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  nameModalCancelBtn: {
-    flex: 1,
-    paddingVertical: SPACING.md,
-    alignItems: 'center',
-    backgroundColor: COLORS.subtle,
-    borderRadius: RADIUS.lg,
-  },
-  nameModalCancelText: {
-    fontSize: FONT_SIZES.body,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  nameModalSaveBtn: {
-    flex: 1,
-    borderRadius: RADIUS.lg,
-    overflow: 'hidden',
-  },
-  nameModalSaveGradient: {
-    paddingVertical: SPACING.md,
-    alignItems: 'center',
-  },
-  nameModalSaveText: {
-    fontSize: FONT_SIZES.body,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-});

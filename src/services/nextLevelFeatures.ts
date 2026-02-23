@@ -759,7 +759,7 @@ const AURA_STATES: Record<AuraState, { minIntensity: number; color: string; desc
   awakening: { minIntensity: 20, color: '#60A5FA', description: 'Attention sharpening...' },
   flowing: { minIntensity: 40, color: '#34D399', description: 'In the zone...' },
   blazing: { minIntensity: 70, color: '#F59E0B', description: 'Peak performance!' },
-  transcendent: { minIntensity: 90, color: '#A855F7', description: 'LEGENDARY FOCUS!' },
+  transcendent: { minIntensity: 90, color: '#F0A868', description: 'LEGENDARY FOCUS!' },
 };
 
 export class FocusAuraService {

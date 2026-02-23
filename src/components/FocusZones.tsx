@@ -68,7 +68,7 @@ interface ZoneActivity {
 const ZONE_TYPES = [
   { id: 'work', name: 'Office', icon: 'briefcase', color: '#6366F1' },
   { id: 'home', name: 'Home', icon: 'home', color: '#10B981' },
-  { id: 'library', name: 'Library', icon: 'library', color: '#8B5CF6' },
+  { id: 'library', name: 'Library', icon: 'library', color: '#E8863A' },
   { id: 'cafe', name: 'Cafe', icon: 'cafe', color: '#F59E0B' },
   { id: 'gym', name: 'Gym', icon: 'fitness', color: '#EF4444' },
   { id: 'custom', name: 'Custom', icon: 'location', color: '#06B6D4' },
@@ -309,8 +309,8 @@ const ZoneCard: React.FC<{
           )}
           {zone.quietMode && (
             <View style={[styles.featureTag, { backgroundColor: 'rgba(139, 92, 246, 0.2)' }]}>
-              <Ionicons name="volume-mute" size={12} color="#8B5CF6" />
-              <Text style={[styles.featureTagText, { color: '#8B5CF6' }]}>Quiet</Text>
+              <Ionicons name="volume-mute" size={12} color="#E8863A" />
+              <Text style={[styles.featureTagText, { color: '#E8863A' }]}>Quiet</Text>
             </View>
           )}
           {zone.blockedApps.length > 0 && (
@@ -346,7 +346,7 @@ const ActivityItem: React.FC<{ activity: ZoneActivity }> = ({ activity }) => {
       case 'session_completed':
         return { icon: 'checkmark-circle', color: '#10B981' };
       default:
-        return { icon: 'location', color: '#8B5CF6' };
+        return { icon: 'location', color: '#E8863A' };
     }
   };
 
@@ -573,7 +573,7 @@ const ZoneEditorModal: React.FC<{
 
                 <View style={styles.settingRow}>
                   <View style={styles.settingInfo}>
-                    <Ionicons name="volume-mute" size={20} color="#8B5CF6" />
+                    <Ionicons name="volume-mute" size={20} color="#E8863A" />
                     <View style={styles.settingText}>
                       <Text style={styles.settingTitle}>Quiet Mode</Text>
                       <Text style={styles.settingDesc}>Silence notifications</Text>
@@ -582,8 +582,8 @@ const ZoneEditorModal: React.FC<{
                   <Switch
                     value={editedZone.quietMode}
                     onValueChange={(quietMode) => setEditedZone({ ...editedZone, quietMode })}
-                    trackColor={{ false: '#374151', true: '#8B5CF650' }}
-                    thumbColor={editedZone.quietMode ? '#8B5CF6' : '#9CA3AF'}
+                    trackColor={{ false: '#374151', true: '#E8863A50' }}
+                    thumbColor={editedZone.quietMode ? '#E8863A' : '#9CA3AF'}
                   />
                 </View>
 
@@ -737,7 +737,7 @@ export const FocusZonesScreen: React.FC<{
             <Ionicons
               name={tab.icon as any}
               size={18}
-              color={activeTab === tab.id ? '#8B5CF6' : 'rgba(255,255,255,0.5)'}
+              color={activeTab === tab.id ? '#E8863A' : 'rgba(255,255,255,0.5)'}
             />
             <Text style={[styles.tabLabel, activeTab === tab.id && styles.tabLabelActive]}>
               {tab.label}
@@ -785,7 +785,7 @@ export const FocusZonesScreen: React.FC<{
                   colors={['rgba(99, 102, 241, 0.2)', 'rgba(139, 92, 246, 0.1)']}
                   style={styles.emptyStateIcon}
                 >
-                  <Ionicons name="location" size={48} color="#8B5CF6" />
+                  <Ionicons name="location" size={48} color="#E8863A" />
                 </LinearGradient>
                 <Text style={styles.emptyStateTitle}>No Focus Zones</Text>
                 <Text style={styles.emptyStateText}>
@@ -810,7 +810,7 @@ export const FocusZonesScreen: React.FC<{
                   colors={['rgba(99, 102, 241, 0.2)', 'rgba(139, 92, 246, 0.1)']}
                   style={styles.emptyStateIcon}
                 >
-                  <Ionicons name="time" size={48} color="#8B5CF6" />
+                  <Ionicons name="time" size={48} color="#E8863A" />
                 </LinearGradient>
                 <Text style={styles.emptyStateTitle}>No Activity Yet</Text>
                 <Text style={styles.emptyStateText}>
@@ -853,7 +853,7 @@ export const FocusZonesWidget: React.FC<{
       >
         <View style={styles.widgetHeader}>
           <View style={styles.widgetIcon}>
-            <Ionicons name="location" size={20} color="#8B5CF6" />
+            <Ionicons name="location" size={20} color="#E8863A" />
           </View>
           <Text style={styles.widgetTitle}>Focus Zones</Text>
           <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.5)" />
@@ -932,7 +932,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.5)',
   },
   tabLabelActive: {
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
 
   scrollView: {
@@ -1212,7 +1212,7 @@ const styles = StyleSheet.create({
   editorSave: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   editorVisualization: {
     alignItems: 'center',
@@ -1266,7 +1266,7 @@ const styles = StyleSheet.create({
   },
   radiusOptionSelected: {
     backgroundColor: 'rgba(139, 92, 246, 0.2)',
-    borderColor: '#8B5CF6',
+    borderColor: '#E8863A',
   },
   radiusValue: {
     fontSize: 16,
@@ -1274,7 +1274,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.7)',
   },
   radiusValueSelected: {
-    color: '#8B5CF6',
+    color: '#E8863A',
   },
   radiusDesc: {
     fontSize: 10,
@@ -1293,7 +1293,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   durationOptionSelected: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#E8863A',
   },
   durationText: {
     fontSize: 14,

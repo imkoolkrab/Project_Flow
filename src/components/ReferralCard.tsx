@@ -36,7 +36,7 @@ export function ReferralCard() {
     const referralStats = referralEngine.getStats();
 
     setReferralCode(code);
-    setStats(referralStats);
+    if (referralStats) setStats(referralStats);
   };
 
   const handleShare = async () => {
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   // Stats
   statsContainer: {
     flexDirection: 'row',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.subtle,
     borderRadius: RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   codeBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.subtle,
     borderRadius: RADIUS.lg,
     padding: SPACING.md,
     borderWidth: 1.5,

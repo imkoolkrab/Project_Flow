@@ -121,7 +121,7 @@ const DEFAULT_SYNC_SETTINGS: CalendarSyncSettings = {
   syncInterval: 15,
   autoBlockEnabled: false,
   blockTitle: '🎯 Focus Time',
-  blockColor: '#8B5CF6',
+  blockColor: '#E8863A',
   showAsBusy: true,
   notifyBeforeBlock: true,
   notifyMinutesBefore: 5,

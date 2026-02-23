@@ -134,7 +134,7 @@ export const PRESET_RITUALS: Ritual[] = [
     name: 'Wind Down',
     type: 'post-focus',
     icon: '🌙',
-    color: '#8B5CF6',
+    color: '#E8863A',
     items: [
       RITUAL_ITEMS.review[1], // Review progress
       RITUAL_ITEMS.stretch[0], // Neck release
@@ -493,7 +493,7 @@ export function RitualBuilder({
   ];
 
   const iconOptions = ['🎯', '🌅', '🌙', '⚡', '🧘', '🌟', '🔥', '💪', '🌸', '🍃'];
-  const colorOptions = ['#3B82F6', '#8B5CF6', '#EC4899', '#22C55E', '#F59E0B', '#EF4444'];
+  const colorOptions = ['#3B82F6', '#E8863A', '#0D7C66', '#22C55E', '#F59E0B', '#EF4444'];
 
   const addItem = (item: RitualItem) => {
     setItems([...items, { ...item, id: `${item.id}-${Date.now()}` }]);

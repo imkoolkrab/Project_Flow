@@ -49,7 +49,7 @@ export const PRESET_STACKS: HabitStack[] = [
     items: [
       { id: 'b1', type: 'breathing', name: 'Wake-up Breathing', duration: 2, icon: '🌬️', color: BRAND.blue },
       { id: 'f1', type: 'focus', name: 'Deep Work', duration: 45, icon: '🎯', color: BRAND.pink },
-      { id: 's1', type: 'stretch', name: 'Desk Stretch', duration: 3, icon: '🧘', color: '#8B5CF6' },
+      { id: 's1', type: 'stretch', name: 'Desk Stretch', duration: 3, icon: '🧘', color: '#E8863A' },
     ],
     totalDuration: 50,
     completedCount: 0,
@@ -71,7 +71,7 @@ export const PRESET_STACKS: HabitStack[] = [
     name: 'Mindful Work',
     icon: '🧘',
     items: [
-      { id: 'm1', type: 'meditation', name: 'Mini Meditation', duration: 5, icon: '🧘', color: '#8B5CF6' },
+      { id: 'm1', type: 'meditation', name: 'Mini Meditation', duration: 5, icon: '🧘', color: '#E8863A' },
       { id: 'f3', type: 'focus', name: 'Focused Work', duration: 25, icon: '🎯', color: BRAND.pink },
       { id: 'g1', type: 'gratitude', name: 'Gratitude Note', duration: 2, icon: '🙏', color: '#F59E0B' },
     ],
@@ -83,9 +83,9 @@ export const PRESET_STACKS: HabitStack[] = [
     name: 'Evening Wind Down',
     icon: '🌙',
     items: [
-      { id: 's2', type: 'stretch', name: 'Relaxation Stretch', duration: 5, icon: '🧘', color: '#8B5CF6' },
+      { id: 's2', type: 'stretch', name: 'Relaxation Stretch', duration: 5, icon: '🧘', color: '#E8863A' },
       { id: 'b3', type: 'breathing', name: '4-7-8 Breathing', duration: 3, icon: '🌬️', color: BRAND.blue },
-      { id: 'm2', type: 'meditation', name: 'Body Scan', duration: 10, icon: '🧘', color: '#8B5CF6' },
+      { id: 'm2', type: 'meditation', name: 'Body Scan', duration: 10, icon: '🧘', color: '#E8863A' },
     ],
     totalDuration: 18,
     completedCount: 0,

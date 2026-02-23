@@ -312,7 +312,7 @@ export function PaywallScreen({
                 disabled={isLoading}
               >
                 <LinearGradient
-                  colors={['#5856D6', '#AF52DE']}
+                  colors={['#14A38B', '#AF52DE']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.trialGradient}
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -8,
     right: 10,
-    backgroundColor: '#FF9500',
+    backgroundColor: '#E8863A',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -472,14 +472,14 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   periodCardSelected: {
-    borderColor: '#5856D6',
-    backgroundColor: 'rgba(88,86,214,0.15)',
+    borderColor: '#14A38B',
+    backgroundColor: 'rgba(20,163,139,0.15)',
   },
   periodCardPopular: {},
   popularBadge: {
     position: 'absolute',
     top: -10,
-    backgroundColor: '#5856D6',
+    backgroundColor: '#14A38B',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -546,9 +546,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   featureItemHighlighted: {
-    backgroundColor: 'rgba(88,86,214,0.2)',
+    backgroundColor: 'rgba(20,163,139,0.2)',
     borderWidth: 1,
-    borderColor: '#5856D6',
+    borderColor: '#14A38B',
   },
   featureEmoji: {
     fontSize: 24,

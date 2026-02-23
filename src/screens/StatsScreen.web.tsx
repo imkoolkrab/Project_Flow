@@ -20,11 +20,11 @@ const COLORS = {
   textPrimary: '#000000',
   textSecondary: '#3C3C43',
   textTertiary: '#8E8E93',
-  blue: '#007AFF',
-  pink: '#FF2D55',
+  blue: '#0D7C66',
+  pink: '#E8863A',
   success: '#34C759',
-  purple: '#5856D6',
-  orange: '#FF9500',
+  purple: '#14A38B',
+  orange: '#E8863A',
 };
 
 export function StatsScreen() {
@@ -74,7 +74,7 @@ export function StatsScreen() {
       {/* Main Stats Grid */}
       <View style={styles.statsGrid}>
         <View style={[styles.statCard, styles.statCardLarge]}>
-          <View style={[styles.iconCircle, { backgroundColor: '#FFE5EB' }]}>
+          <View style={[styles.iconCircle, { backgroundColor: '#FFF3E8' }]}>
             <Ionicons name="flame" size={28} color={COLORS.pink} />
           </View>
           <Text style={styles.statValue}>{stats.streak}</Text>
@@ -82,7 +82,7 @@ export function StatsScreen() {
         </View>
 
         <View style={[styles.statCard, styles.statCardLarge]}>
-          <View style={[styles.iconCircle, { backgroundColor: '#E5F1FF' }]}>
+          <View style={[styles.iconCircle, { backgroundColor: '#E8F5F1' }]}>
             <Ionicons name="time" size={28} color={COLORS.blue} />
           </View>
           <Text style={styles.statValue}>{stats.todayMinutes}</Text>

@@ -174,6 +174,55 @@ const WEEKLY_CHALLENGE_TEMPLATES = [
   },
 ];
 
+// ADHD-friendly daily challenges (shorter, more frequent rewards)
+const ADHD_DAILY_CHALLENGE_TEMPLATES = [
+  {
+    id: 'adhd_triple_burst',
+    title: 'Triple Burst',
+    description: 'Complete 3 short focus sessions (any duration)',
+    difficulty: ChallengeDifficulty.EASY,
+    target: 3,
+    xpReward: 200,
+    icon: '⚡',
+  },
+  {
+    id: 'adhd_break_taker',
+    title: 'Break Taker',
+    description: 'Take all suggested breaks during a session',
+    difficulty: ChallengeDifficulty.EASY,
+    target: 1,
+    xpReward: 150,
+    icon: '🧘',
+  },
+  {
+    id: 'adhd_morning_spark',
+    title: 'Morning Spark',
+    description: 'Complete a session before noon',
+    difficulty: ChallengeDifficulty.EASY,
+    target: 1,
+    xpReward: 150,
+    icon: '🌤️',
+  },
+  {
+    id: 'adhd_focus_45',
+    title: 'Cumulative Focus',
+    description: 'Accumulate 45 minutes of focus (any sessions)',
+    difficulty: ChallengeDifficulty.MEDIUM,
+    target: 45,
+    xpReward: 300,
+    icon: '🎯',
+  },
+  {
+    id: 'adhd_variety',
+    title: 'Variety Hour',
+    description: 'Switch between 2 different focus modes today',
+    difficulty: ChallengeDifficulty.MEDIUM,
+    target: 2,
+    xpReward: 250,
+    icon: '🎨',
+  },
+];
+
 const MONTHLY_CHALLENGE_TEMPLATES = [
   {
     id: 'centurion',
@@ -336,6 +385,20 @@ class ChallengesAndStreaksService {
 
       return { streakChanged: true, milestone };
     } else if (lastDate !== '' && lastDate !== today) {
+      // Check streak insurance before breaking
+      try {
+        const { StreakInsuranceService } = await import('./streakInsuranceService');
+        const insurance = await StreakInsuranceService.checkAndUseInsurance();
+        if (insurance.protected) {
+          // Insurance saved the streak — treat as continuation
+          this.streakData!.lastFocusDate = today;
+          await this.saveStreakData();
+          return { streakChanged: false };
+        }
+      } catch (e) {
+        // Insurance service not available, proceed with break
+      }
+
       // Streak broken
       this.streakData!.currentStreak = 1; // Start new streak
       this.streakData!.lastFocusDate = today;
@@ -477,7 +540,7 @@ class ChallengesAndStreaksService {
     await AsyncStorage.setItem('completed_challenges', JSON.stringify(this.completedChallenges));
   }
 
-  async refreshDailyChallenges(): Promise<void> {
+  async refreshDailyChallenges(adhdMode: boolean = false): Promise<void> {
     const today = new Date().toDateString();
     const lastRefresh = await AsyncStorage.getItem('last_challenge_refresh');
 
@@ -488,8 +551,9 @@ class ChallengesAndStreaksService {
     // Remove expired challenges
     this.activeChallenges = this.activeChallenges.filter(c => c.expiresAt > Date.now());
 
-    // Generate new daily challenges (3 random)
-    const dailyChallenges = this.generateRandomChallenges(DAILY_CHALLENGE_TEMPLATES, 3, ChallengeFrequency.DAILY);
+    // Generate new daily challenges — use ADHD templates when in ADHD mode
+    const templates = adhdMode ? ADHD_DAILY_CHALLENGE_TEMPLATES : DAILY_CHALLENGE_TEMPLATES;
+    const dailyChallenges = this.generateRandomChallenges(templates, 3, ChallengeFrequency.DAILY);
     this.activeChallenges.push(...dailyChallenges);
 
     // Check if we need weekly challenges (Monday)
@@ -576,8 +640,18 @@ class ChallengesAndStreaksService {
       } else if (challenge.id === 'flow_state') {
         progressIncrement = sessionData.duration;
       } else if (challenge.id.includes('perfect_week') || challenge.id.includes('consistency')) {
-        // Check if focused today
         progressIncrement = 1; // Once per day
+      }
+      // ADHD-specific challenge progress
+      else if (challenge.id === 'adhd_triple_burst') {
+        progressIncrement = sessionData.completed ? 1 : 0;
+      } else if (challenge.id === 'adhd_morning_spark') {
+        const hour = new Date(sessionData.startTime).getHours();
+        progressIncrement = hour < 12 && sessionData.completed ? 1 : 0;
+      } else if (challenge.id === 'adhd_focus_45') {
+        progressIncrement = sessionData.completed ? sessionData.duration : 0;
+      } else if (challenge.id === 'adhd_variety') {
+        progressIncrement = sessionData.completed ? 1 : 0;
       }
 
       challenge.progress += progressIncrement;
@@ -602,6 +676,49 @@ class ChallengesAndStreaksService {
 
   getCompletedChallenges(): Challenge[] {
     return this.completedChallenges;
+  }
+
+  /**
+   * Get challenges expiring within the given hours.
+   */
+  getExpiringChallenges(withinHours: number = 6): Challenge[] {
+    const cutoff = Date.now() + withinHours * 60 * 60 * 1000;
+    return this.activeChallenges.filter(
+      c => !c.completed && c.expiresAt > Date.now() && c.expiresAt <= cutoff
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Streak Risk Detection (for streak freeze premium hook)
+  // --------------------------------------------------------------------------
+
+  isStreakAtRisk(): boolean {
+    if (!this.streakData || this.streakData.currentStreak === 0) return false;
+
+    const today = new Date().toDateString();
+    const lastDate = this.streakData.lastFocusDate;
+
+    // Already focused today — safe
+    if (lastDate === today) return false;
+
+    // Last focused yesterday — at risk (no session today yet)
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toDateString();
+    if (lastDate === yesterday) return true;
+
+    // Last focused more than 1 day ago — streak already lost
+    return false;
+  }
+
+  getStreakFreezeInfo(): { available: number; maxPerMonth: number; usedThisMonth: number } {
+    const tier = featureGating.getCurrentTier();
+    let maxPerMonth = 1;
+    if (tier === SubscriptionTier.PREMIUM) maxPerMonth = 3;
+    else if (tier === SubscriptionTier.PREMIUM_PLUS || tier === SubscriptionTier.LIFETIME) maxPerMonth = 5;
+
+    const available = this.streakData?.streakFreezes || 0;
+    const usedThisMonth = maxPerMonth - available;
+
+    return { available, maxPerMonth, usedThisMonth: Math.max(0, usedThisMonth) };
   }
 
   // --------------------------------------------------------------------------

@@ -21,7 +21,7 @@ interface ChallengeCardProps {
 
 const DIFFICULTY_COLORS = {
   easy: { gradient: ['#34C759', '#28A745'], icon: '#34C759' },
-  medium: { gradient: ['#FF9500', '#FF8800'], icon: '#FF9500' },
+  medium: { gradient: ['#E8863A', '#D67830'], icon: '#E8863A' },
   hard: { gradient: ['#FF3B30', '#DC2626'], icon: '#FF3B30' },
 };
 

@@ -117,7 +117,7 @@ export const THEMES: Theme[] = [
     colors: {
       background: '#0f0c29',
       surface: '#1a1640',
-      primary: '#a855f7',
+      primary: '#F0A868',
       secondary: '#e879f9',
       text: '#ffffff',
       textSecondary: '#9ca3af',
@@ -159,7 +159,7 @@ export const THEMES: Theme[] = [
 export const VISUAL_PRESETS: VisualPreset[] = [
   { id: 'none', name: 'Clean', effect: 'none', colors: [], intensity: 0, icon: '✨', premium: false },
   { id: 'particles', name: 'Particles', effect: 'particles', colors: ['#6C5CE7', '#a29bfe'], intensity: 0.6, icon: '💫', premium: false },
-  { id: 'aurora', name: 'Aurora', effect: 'aurora', colors: ['#22d3ee', '#a855f7', '#ec4899'], intensity: 0.8, icon: '🌌', premium: true },
+  { id: 'aurora', name: 'Aurora', effect: 'aurora', colors: ['#22d3ee', '#F0A868', '#0D7C66'], intensity: 0.8, icon: '🌌', premium: true },
   { id: 'waves', name: 'Calm Waves', effect: 'waves', colors: ['#00b4d8', '#0077b6'], intensity: 0.5, icon: '🌊', premium: false },
   { id: 'rain', name: 'Rain', effect: 'rain', colors: ['#6b7280', '#9ca3af'], intensity: 0.4, icon: '🌧️', premium: true },
   { id: 'stars', name: 'Starfield', effect: 'stars', colors: ['#fbbf24', '#f59e0b'], intensity: 0.7, icon: '⭐', premium: true },
