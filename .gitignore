@@ -47,3 +47,6 @@ google-services-key.json
 # generated native folders
 /ios
 /android
+
+# Tester lists and other personal data never go in this public repo
+tester_emails.*
