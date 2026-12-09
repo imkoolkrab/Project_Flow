@@ -42,8 +42,17 @@ export interface CloudUserRecord {
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
+/**
+ * Cloud user registry is disabled for release 1.0.
+ * The `registered_users` table was readable and writable by anyone holding
+ * the public anon key (see migration 004). Until it is tied to Supabase Auth,
+ * the app must not send user records to it.
+ */
+const CLOUD_USER_SYNC_ENABLED = false;
+
 function isConfigured(): boolean {
   return (
+    CLOUD_USER_SYNC_ENABLED &&
     !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
     !SUPABASE_ANON_KEY.includes('YOUR_ANON_KEY')
   );
